@@ -20,7 +20,7 @@
 | **jun (조혁준)** | [j5hjun](https://github.com/j5hjun) | 안녕하세요, jun입니다! |
 | **morgan (구환준)** | [koojun99](https://github.com/koojun99) | 안녕하세요, morgan입니다! |
 | **dain (손다인)** | [dain-son](https://github.com/dain-son) | 안녕하세요, dain입니다! |
-| **elina (김예린)** | [ellina-kim](https://github.com/ellina-kim) | 안녕하세요, elina입니다! |
+| **ellina (김예린)** | [ellina-kim](https://github.com/ellina-kim) | 안녕하세요, ellina입니다! |
 
 ---
 
