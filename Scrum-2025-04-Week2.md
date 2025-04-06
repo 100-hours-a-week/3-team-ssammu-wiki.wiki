@@ -1,5 +1,5 @@
 <details>
-<summary>📅 [04.05] 스크럼</summary>
+<summary>📅 [04.07] 스크럼</summary>
 <div markdown="1">
 
 ### 🧑🏻‍🏫 전달 사항
