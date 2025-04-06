@@ -10,7 +10,20 @@
 - [📊 ER 다이어그램](./ER-Diagram)
 - [🌱 환경설정](./Env-Setting)
 
-## 회의록  
+## 💪 스크럼
+<details>
+<summary>📅 2025년 4월</summary>
+<div markdown="1">
+
+- [[📌 4월 1주차 스크럼|Scrum-2025-04-Week1]]
+- [[📌 4월 2주차 스크럼|Scrum-2025-04-Week2]]
+- [[📌 4월 3주차 스크럼|Scrum-2025-04-Week3]]
+- [[📌 4월 4주차 스크럼|Scrum-2025-04-Week4]]
+
+</div>
+</details>
+
+## 🙋 회의록
 <details>
 <summary>📅 2025년 4월</summary>
 <div markdown="1">
