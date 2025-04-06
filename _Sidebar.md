@@ -23,7 +23,7 @@
 </div>
 </details>
 
-## 🙋 회의록
+## 🙋 회의록 & 피드백
 <details>
 <summary>📅 2025년 4월</summary>
 <div markdown="1">
