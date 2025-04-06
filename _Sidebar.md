@@ -36,6 +36,19 @@
 </div>
 </details>
 
+## 📌 기획 문서
+- [🔍 자료조사 (서비스명, 국가, 주요기능, 차별점 등)](./Research)
+- [❗ 문제 정의](./Problem-Definition)
+- [💡 아이디어 구체화](./Idea-Brainstorming)
+- [🆚 경쟁사 분석](./Competitor-Analysis)
+- [🧱 린캔버스](./Lean-Canvas)
+- [👤 페르소나](./Persona)
+- [💼 비즈니스 모델 - 비즈니스 모델 페이지 작성](./Business-Model)
+- [🧭 IA - 화면 흐름도 작성](./Information-Architecture)
+- [🗺️ 유저 저니맵 작성](./User-Journey-Map)
+- [🖼️ 화면설계서 작성](./UI-Wireframe)
+- [⚙️ 기능정의서 작성](./Feature-Spec)
+
 ## 📒 개발 포스팅
 - [2주차 Tech Post](./TechPost-Week2)
 
