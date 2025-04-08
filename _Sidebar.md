@@ -30,7 +30,6 @@
 
 ## 📌 기획 문서
 - [❗ 문제 정의](./Problem-Definition)
-- [💡 아이디어 구체화](./Idea-Brainstorming)
 - [🆚 경쟁사 분석](./Competitor-Analysis)
 - [🧱 린캔버스](./Lean-Canvas)
 - [👤 페르소나](./Persona)
