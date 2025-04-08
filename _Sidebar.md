@@ -10,16 +10,6 @@
 - [📊 ER 다이어그램](./ER-Diagram)
 - [🌱 환경설정](./Env-Setting)
 
-## 💪 스크럼
-<details>
-<summary>📅 2025년 4월</summary>
-<div markdown="1">
-
-- [[📌 4월 1주차 스크럼|Scrum-2025-04-Week1]]
-- [[📌 4월 2주차 스크럼|Scrum-2025-04-Week2]]
-- [[📌 4월 3주차 스크럼|Scrum-2025-04-Week3]]
-- [[📌 4월 4주차 스크럼|Scrum-2025-04-Week4]]
-
 </div>
 </details>
 
@@ -48,12 +38,6 @@
 - [🗺️ 유저 저니맵 작성](./User-Journey-Map)
 - [🖼️ 화면설계서 작성](./UI-Wireframe)
 - [⚙️ 기능정의서 작성](./Feature-Spec)
-
-## 📒 개발 포스팅
-- [2주차 Tech Post](./TechPost-Week2)
-
-## 🏃‍♀️ 주간 스프린트
-- [1주차 스프린트](./Sprint-Week1)
 
 ## 📆 주간 회고
 <details>
