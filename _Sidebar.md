@@ -29,7 +29,6 @@
 </details>
 
 ## 📌 기획 문서
-- [🔍 자료조사 (서비스명, 국가, 주요기능, 차별점 등)](./Research)
 - [❗ 문제 정의](./Problem-Definition)
 - [💡 아이디어 구체화](./Idea-Brainstorming)
 - [🆚 경쟁사 분석](./Competitor-Analysis)
