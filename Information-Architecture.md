@@ -1,1 +1,1 @@
-<image src="https://github.com/user-attachments/assets/78a37ba8-9700-4bac-b4de-381575972bcc"/>
+<image src="https://www.figma.com/design/0iOzfArLCorKxjBJyGf6gv/%EC%8C%88%EB%AC%B4-1.0.0?node-id=7966-53698&t=ADG31FjpO48rO9mE-4"/>
