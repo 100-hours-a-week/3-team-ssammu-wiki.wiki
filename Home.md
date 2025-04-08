@@ -7,6 +7,9 @@
 ---
 
 ## 2. 주요 기능 ⚒️
+- 지도상에서 해당 지역에 어떤 회사가 있는지 확인 가능
+- 관심 기업과 얼마나 가까워졌는지 진척도 확인 가능
+- CS 대회에 참여하여 자신의 랭크 확인 가능
 
 ---
 
@@ -24,7 +27,7 @@
 ---
 
 ### 📦 기술 스택
-- **Frontend**: React, TailwindCSS
-- **Backend**: SpringBoot
-- **DB**: MySQL
-- **Deployment**: Vercel, Render
+- **Frontend**: -
+- **Backend**: -
+- **DB**: -
+- **Deployment**: -
