@@ -33,11 +33,11 @@
 - [🆚 경쟁사 분석](./Competitor-Analysis)
 - [🧱 린캔버스](./Lean-Canvas)
 - [👤 페르소나](./Persona)
-- [💼 비즈니스 모델 - 비즈니스 모델 페이지 작성](./Business-Model)
-- [🧭 IA - 화면 흐름도 작성](./Information-Architecture)
-- [🗺️ 유저 저니맵 작성](./User-Journey-Map)
-- [🖼️ 화면설계서 작성](./UI-Wireframe)
-- [⚙️ 기능정의서 작성](./Feature-Spec)
+- [💼 비즈니스 모델](./Business-Model)
+- [🧭 IA](./Information-Architecture)
+- [🗺️ 유저 저니맵](./User-Journey-Map)
+- [🖼️ 화면설계서](./UI-Wireframe)
+- [⚙️ 기능정의서](./Feature-Spec)
 
 ## 📆 주간 회고
 <details>
