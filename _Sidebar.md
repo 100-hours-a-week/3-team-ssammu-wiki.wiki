@@ -1,4 +1,4 @@
-# 🥬 CareerBee위키
+# 🐝 CareerBee위키
 
 ## ✨ 프로젝트 소개
 - [📄 프로젝트 개요](./Project-Overview)
