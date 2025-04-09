@@ -8,12 +8,28 @@
 </div>
 </details>
 
+## 📌 기획 문서
+- [❗ 문제 정의](./Problem-Definition)
+- [🆚 경쟁사 분석](./Competitor-Analysis)
+- [🧱 린캔버스](./Lean-Canvas)
+- [👤 페르소나](./Persona)
+- [💼 비즈니스 모델](./Business-Model)
+- [🧭 IA](./Information-Architecture)
+- [🗺️ 유저 저니맵](./User-Journey-Map)
+- [🖼️ 화면설계서](./UI-Wireframe)
+- [⚙️ 기능정의서](./Feature-Spec)
+
 ## 🏃 애자일
 - [💡 비전](./Vision)
 - [🗺️ 로드맵](./LoadMap)
 - [📚 프로덕트 백로그](./BackLog)
 - [🗓️ 릴리즈 플래닝](./Release-Planning)
 - [⏰ 스프린트 플래닝](./Sprint-Planning)
+
+## 🛠 기술 문서
+- [🧾 API 스펙](./API-Spec)
+- [📊 ER 다이어그램](./ER-Diagram)
+- [🌱 환경설정](./Env-Setting)
 
 ## 🙋 회의록 & 피드백
 <details>
@@ -27,22 +43,6 @@
 
 </div>
 </details>
-
-## 📌 기획 문서
-- [❗ 문제 정의](./Problem-Definition)
-- [🆚 경쟁사 분석](./Competitor-Analysis)
-- [🧱 린캔버스](./Lean-Canvas)
-- [👤 페르소나](./Persona)
-- [💼 비즈니스 모델](./Business-Model)
-- [🧭 IA](./Information-Architecture)
-- [🗺️ 유저 저니맵](./User-Journey-Map)
-- [🖼️ 화면설계서](./UI-Wireframe)
-- [⚙️ 기능정의서](./Feature-Spec)
-
-## 🛠 기술 문서
-- [🧾 API 스펙](./API-Spec)
-- [📊 ER 다이어그램](./ER-Diagram)
-- [🌱 환경설정](./Env-Setting)
 
 ## 📆 주간 회고
 <details>
