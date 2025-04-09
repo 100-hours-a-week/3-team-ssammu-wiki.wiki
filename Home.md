@@ -15,14 +15,14 @@
 
 ## 3. 쌈무의 팀원들을 소개합니다 💁‍♂️
 
-| 이름 | GitHub | 소개 |
-|------|--------|------|
-| **mumu (박성춘)** | [SungchoonPark](https://github.com/SungchoonPark) | 안녕하세요, mumu입니다! |
-| **emily (김부경)** | [bananackck](https://github.com/bananackck) | 안녕하세요, emily입니다! |
-| **jun (조혁준)** | [j5hjun](https://github.com/j5hjun) | 안녕하세요, jun입니다! |
-| **morgan (구환준)** | [koojun99](https://github.com/koojun99) | 안녕하세요, morgan입니다! |
-| **dain (손다인)** | [dain-son](https://github.com/dain-son) | 안녕하세요, dain입니다! |
-| **ellina (김예린)** | [ellina-kim](https://github.com/ellina-kim) | 안녕하세요, ellina입니다! |
+| 이름 | GitHub | 역할 | 소개 |
+|------|--------|------|------|
+| **mumu (박성춘)** | [SungchoonPark](https://github.com/SungchoonPark) | 백엔드 | 안녕하세요, mumu입니다! |
+| **emily (김부경)** | [bananackck](https://github.com/bananackck) | 프론트엔드 | 안녕하세요, emily입니다! |
+| **jun (조혁준)** | [j5hjun](https://github.com/j5hjun) | 클라우드 | 안녕하세요, jun입니다! |
+| **morgan (구환준)** | [koojun99](https://github.com/koojun99) | 클라우드 | 안녕하세요, morgan입니다! |
+| **dain (손다인)** | [dain-son](https://github.com/dain-son) | AI | 안녕하세요, dain입니다! |
+| **ellina (김예린)** | [ellina-kim](https://github.com/ellina-kim) | AI | 안녕하세요, ellina입니다! |
 
 ---
 
