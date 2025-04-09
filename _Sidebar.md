@@ -5,6 +5,13 @@
 - [🧱 기술 스택](./Tech-Stack)
 - [⚙️ 설치 가이드](./Install-Guide)
 
+## 🏃 애자일
+- [💡 비전](./Vision)
+- [🗺️ 로드맵](./LoadMap)
+- [📚 프로덕트 백로그](./BackLog)
+- [🗓️ 릴리즈 플래닝](./Release-Planning)
+- [⏰ 스프린트 플래닝](./Sprint-Planning)
+
 </div>
 </details>
 
@@ -18,13 +25,6 @@
 - [🗺️ 유저 저니맵](./User-Journey-Map)
 - [🖼️ 화면설계서](./UI-Wireframe)
 - [⚙️ 기능정의서](./Feature-Spec)
-
-## 🏃 애자일
-- [💡 비전](./Vision)
-- [🗺️ 로드맵](./LoadMap)
-- [📚 프로덕트 백로그](./BackLog)
-- [🗓️ 릴리즈 플래닝](./Release-Planning)
-- [⏰ 스프린트 플래닝](./Sprint-Planning)
 
 ## 🛠 기술 문서
 - [🧾 API 스펙](./API-Spec)
