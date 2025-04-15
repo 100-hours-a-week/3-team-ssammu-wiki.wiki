@@ -46,7 +46,7 @@ AI 서버 배포 준비 | AI 담당자 | GCP AI 서버 구축 및 GitHub에 코�
 
 ```bash
 # GCP VM 접속
-ssh -i KEYPAIR-GCP.pem ubuntu@<GCP-IP>
+ssh -i ~/.ssh/gcp-ssmu-dev-key ubuntu@<GCP-VM-IP>
 
 # GitHub에서 코드 클론(프론트엔드)
 git clone git@github.com:your-org/frontend.git
