@@ -36,7 +36,7 @@
 <summary>☁️ CLOUD WIKI</summary>
 <div markdown="1">
 
-- [Big Bang 방식 수작업 배포 설계](./Big Bang)
+- [Big Bang 방식 수작업 배포 설계](./Big-Bang)
 
 </div>
 </details>
