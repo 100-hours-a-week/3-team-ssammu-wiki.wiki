@@ -32,7 +32,7 @@
 - [🌱 환경설정](./Env-Setting)
 
 ## 🥝위키
-- [CLOUD]
+- [CLOUD](./Cloud Wiki)
 
 ## 🙋 회의록 & 피드백
 <details>
