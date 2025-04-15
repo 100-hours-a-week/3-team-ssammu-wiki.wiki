@@ -32,7 +32,14 @@
 - [🌱 환경설정](./Env-Setting)
 
 ## 🥝위키
-- [☁️ CLOUD WIKI](./Cloud-Wiki)
+<details>
+<summary>☁️ CLOUD WIKI</summary>
+<div markdown="1">
+
+- [Big Bang 방식 수작업 배포 설계](./Big Bang)
+
+</div>
+</details>
 
 ## 🙋 회의록 & 피드백
 <details>
