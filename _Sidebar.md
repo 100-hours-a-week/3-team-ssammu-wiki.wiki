@@ -40,6 +40,30 @@
 
 </div>
 </details>
+<details>
+<summary>☕️ BE WIKI</summary>
+<div markdown="1">
+
+- [ERD 설계](./ERD)
+
+</div>
+</details>
+</div>
+</details>
+<details>
+<summary>☕️ FE WIKI</summary>
+<div markdown="1">
+
+</div>
+</details>
+</div>
+</details>
+<details>
+<summary>☕️ AI WIKI</summary>
+<div markdown="1">
+
+</div>
+</details>
 
 ## 🙋 회의록 & 피드백
 <details>
