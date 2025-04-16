@@ -217,6 +217,6 @@ terraform/
 
 ## **📎 참고 링크**
 
-- [[Argo CD 공식 문서](https://argo-cd.readthedocs.io/)](https://argo-cd.readthedocs.io/)
-- [[Terraform 베스트 프랙티스](https://developer.hashicorp.com/terraform)](https://developer.hashicorp.com/terraform)
-- [[GitHub Actions 문서](https://docs.github.com/actions)](https://docs.github.com/actions)
+- [[Argo CD 공식 문서](https://argo-cd.readthedocs.io/)]
+- [[Terraform 베스트 프랙티스](https://developer.hashicorp.com/terraform)]
+- [[GitHub Actions 문서](https://docs.github.com/actions)]
