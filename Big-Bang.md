@@ -119,7 +119,7 @@ uvicorn main:app --host 0.0.0.0 --port 80 &
 
 # 수작업 배포 아키텍처 다이어그램
 ![SSMU-MVP](https://github.com/user-attachments/assets/f29bb468-6d3a-4363-9e7c-e876e3cb7406)
-- 3c 리전: 장애 대비 / 이중화 설계 목적으로 미리 구성
+- asia-northeast3c 영역은 현재 미사용 상태이며, 향후 자동 스케일링 및 고가용성 확보를 위한 준비 단계로 포함된 구성입니다.
 
 # 한계 및 문제점
 ### 📌 기술적 한계
