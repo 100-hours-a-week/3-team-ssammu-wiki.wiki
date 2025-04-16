@@ -7,7 +7,7 @@
 
 ## 🏃 애자일
 - [💡 비전](./Vision)
-- [🗺️ 로드맵](./LoadMap)
+- [🗺️ 로드맵](./RoadMap)
 - [📚 프로덕트 백로그](./BackLog)
 - [🗓️ 릴리즈 플래닝](./Release-Planning)
 - [⏰ 스프린트 플래닝](./Sprint-Planning)
