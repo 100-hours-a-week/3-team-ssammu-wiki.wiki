@@ -9,50 +9,40 @@
 | --- | --- | --- |
 | `/feedback/interview` | POST | 사용자의 CS 면접 답변에 대한 피드백 제공 |
 | `/resume/extract` | POST | 이력서(PDF)에서 주요 정보 추출 |
+| `/resume/draft` | POST | 사용자 정보를 바탕으로 이력서 초안(docx) 생성 |
 
 ---
 
 ## API 상세 명세
 
 ### 1. CS 면접 피드백 API
-
 - **엔드포인트:** `/feedback/interview`
 - **Method:** POST
 
 #### 요청 예시
-
-```http
-POST /feedback/interview
-Content-Type: application/json
-
+```json
 {
   "question": "상태 관리 라이브러리에는 어떤 것들이 있고 각각의 특징은 무엇인가요?",
   "user_answer": "사용자의 답변"
 }
 ```
 
-#### 응답
-
+#### 응답 예시
 - 성공 (200)
-
 ```json
 {
   "message": "feedback_success",
   "data": "모델이 생성한 피드백 내용"
 }
 ```
-
 - 입력 오류 (400)
-
 ```json
 {
   "message": "invalid_request",
   "data": null
 }
 ```
-
 - 서버 오류 (500)
-
 ```json
 {
   "message": "internal_server_error",
@@ -63,23 +53,124 @@ Content-Type: application/json
 ---
 
 ### 2. 이력서 정보 추출 API
-
 - **엔드포인트:** `/resume/extract`
 - **Method:** POST
 
 #### 요청 예시
-
-```http
+```
 POST /resume/extract
 Content-Type: multipart/form-data
-
 file: resume.pdf
 ```
 
-#### 응답
+#### 응답 예시
+```json
+{
+  "message": "extraction_success",
+  "data": {
+    "name": "홍길동",
+    "email": "hong@example.com",
+    "skills": ["Python", "FastAPI", "ML"]
+  }
+}
+```
 
+---
+
+### 3. 이력서 초안 작성 API
+- **엔드포인트:** `/resume/draft`
+- **Method:** POST
+
+#### 요청 예시
+```json
+{
+  "certification_count": 2,
+  "project_count": 3,
+  "major_type": "MAJOR",
+  "company_type": "MID_SIZED",
+  "work_period": "12",
+  "Position": "백엔드",
+  "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+}
+```
+
+#### 응답 예시
 - 성공 (200)
+```json
+{
+  "message": "resume_draft_success",
+  "data": {
+    "file_url": "https://example.com/uploaded/resume_draft.docx",
+    "file_name": "resume_draft.docx"
+  }
+}
+```
+- 입력 오류 (400)
+```json
+{
+  "message": "invalid_request",
+  "data": {
+    "error": "missing_required_fields",
+    "details": "certification_count, project_count 필드가 누락되었습니다."
+  }
+}
+```
+- 서버 오류 (500)
+```json
+{
+  "message": "internal_server_error",
+  "data": {
+    "error": "unexpected_exception",
+    "details": "An unexpected error occurred while generating the resume draft."
+  }
+}
+```
 
+---
+
+## 서비스 아키텍처 내 API 연동 구조
+
+```plaintext
+[프론트엔드/UI]
+    ↓ HTTP 요청
+[백엔드 서버]
+    ↓ RESTful API 호출
+[AI 서버 (API)]
+    ↓ 모델 추론 요청
+[AI 모델]
+```
+
+본 API는 AI 서버와 프론트엔드/백엔드 간 명확한 인터페이스를 제공하며, 서비스 각 구성 요소의 역할을 분리하여 유지보수성과 확장성을 높입니다.
+
+---
+
+## 호출 예시 요약
+
+### CS 피드백
+```http
+POST /feedback/interview
+```
+요청 본문:
+```json
+{
+  "question": "상태 관리 라이브러리의 특징은 무엇인가요",
+  "user_answer": "Redux와 MobX가 있습니다."
+}
+```
+응답:
+```json
+{
+  "message": "feedback_success",
+  "data": "Redux는... MobX는..."
+}
+```
+
+### 이력서 추출
+```http
+POST /resume/extract
+```
+요청: multipart/form-data (PDF 파일)
+응답:
 ```json
 {
   "message": "extraction_success",
@@ -91,22 +182,30 @@ file: resume.pdf
 }
 ```
 
----
-
-## 서비스 아키텍처 연동 구조
-
+### 이력서 초안 생성
+```http
+POST /resume/draft
 ```
-프론트엔드/UI
-    │
-    ▼ HTTP 요청
-백엔드 서버
-    │
-    ▼ RESTful API 호출
-AI 서버 (본 API)
-    │
-    ▼ 모델 추론 요청
-AI 모델
+요청 본문:
+```json
+{
+  "certification_count": 2,
+  "project_count": 3,
+  "major_type": "MAJOR",
+  "company_type": "MID_SIZED",
+  "work_period": "12",
+  "Position": "백엔드",
+  "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+}
 ```
-
-본 API는 AI 서버와 서비스 프론트엔드 및 백엔드 간의 명확한 인터페이스를 제공하여 서비스 구성 요소 간의 명확한 경계를 설정합니다. API를 통해 AI 모델의 예측 및 데이터 처리 기능을 독립적이고 유연하게 활용할 수 있습니다.
+응답:
+```json
+{
+  "message": "resume_draft_success",
+  "data": {
+    "file_url": "https://example.com/uploaded/resume_draft.docx",
+    "file_name": "resume_draft.docx"
+  }
+}
+```
 
