@@ -87,7 +87,7 @@
 <h2>1. 배포 개요</h2>
 <ul>
 <li><strong>배포 방식</strong>: 일괄 수작업 배포 (Big Bang)</li>
-<li><strong>배포 환경</strong>: GCP Compute Engine 기반 OpenVPN &amp;FE 인스턴스, BE 인스턴스, AI 서버 인스턴스, DB 인스턴스 (총 4개)</li>
+<li><strong>배포 환경</strong>: GCP Compute Engine 기반 OpenVPN &amp; FE 인스턴스, BE 인스턴스, AI 서버 인스턴스, DB 인스턴스 (총 4개)</li>
 <li><strong>배포 대상</strong>: 프론트엔드, 백엔드, AI, DB 모두 GCE에 수동 배포</li>
 <li><strong>접속 방식</strong>: OpenVPN을 통해 Nat Subnet &amp; Private Subnet 상의 인스턴스에 접근</li>
 <li><strong>도구</strong>: SSH, Git, GCP</li>
