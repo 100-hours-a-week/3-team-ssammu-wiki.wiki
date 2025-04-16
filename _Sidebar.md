@@ -54,7 +54,9 @@
 <details>
 <summary>☕️ FE WIKI</summary>
 <div markdown="1">
+
 - [기술 스택 선정](./fe-tech-stack)
+
 </div>
 </details>
 </div>
