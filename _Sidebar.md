@@ -62,6 +62,10 @@
 <summary>☕️ AI WIKI</summary>
 <div markdown="1">
 
+- [모델 API 설계](./API설계)
+- [모델 추론 성능 최적화](./모델 선정 및 최적화)
+- [서비스 아키텍처 모듈화](./서비스아키텍처 모듈화)
+
 </div>
 </details>
 
