@@ -4,10 +4,16 @@
 - [배포 절차 설명서](#배포-절차-설명서)
 - [도입 배경 및 한계 분석](#도입-배경-및-한계-분석)
 
-# 수작업 배포 아키텍처 다이어그램
+<details>
+<summary>수작업 배포 아키텍처 다이어그램</summary>
+<div markdown="3">
 ![SSMU_MVP](https://github.com/user-attachments/assets/75131a90-32fa-4313-921e-b2f9c4568dc2)
+</dir>
+</details>
 
-# 배포 절차 설명서
+<details>
+<summary>배포 절차 설명서</summary>
+<div markdown="1">
 <h1>빅뱅 배포</h1>
 <h2>1. 배포 개요</h2>
 <ul>
@@ -106,8 +112,12 @@ uvicorn main:app --host 0.0.0.0 --port 80 &
 <li>DB 인스턴스는 Compute Engine에 DBMS 엔진 직접 설치 방식 사용</li>
 </ul>
 <!-- notionvc: 439a98a5-2b6d-49bc-8ea1-62ac761183e1 -->
+</dir>
+</details>
 
-# 도입 배경 및 한계 분석
+<details>
+<summary>도입 배경 및 한계 분석</summary>
+<div markdown="1">
 ## ✅ 도입 배경
 
 - 개발 초기 단계에서는 자동화 도입보다는 환경 구성과 서비스 기능 개발에 집중해야 한다고 판단.
@@ -129,3 +139,5 @@ uvicorn main:app --host 0.0.0.0 --port 80 &
 ### 📌 운영 및 관리 측면 한계
 - **확장성 부족**: 단일 서버에 모든 서비스(FE/BE)를 배포하기 때문에, 트래픽이 증가하거나 인스턴스 하나가 장애를 일으킬 경우 전체 서비스가 중단될 수 있다.
 - **히스토리/자동화 부재**: 누가 언제 어떤 방식으로 배포했는지에 대한 기록이 명확하지 않고, 운영 자동화도 전무한 상태이다.
+</dir>
+</details>
