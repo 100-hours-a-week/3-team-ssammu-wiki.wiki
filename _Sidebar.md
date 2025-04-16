@@ -31,12 +31,12 @@
 - [📊 ER 다이어그램](./ER-Diagram)
 - [🌱 환경설정](./Env-Setting)
 
-## 🥝위키
+## 🥝 위키
 <details>
 <summary>☁️ CLOUD WIKI</summary>
 <div markdown="1">
 
-- [Cloud Wiki - 메인](./Cloud-Wiki-Main)
+- [메인](./Cloud-Wiki-Main)
 - [Big Bang 방식 수작업 배포 설계](./Big-Bang)
 
 </div>
