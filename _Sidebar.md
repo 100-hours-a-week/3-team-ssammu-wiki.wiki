@@ -35,7 +35,7 @@
 <details>
 <summary>☁️ CLOUD WIKI</summary>
 <div markdown="1">
-- [Cloud Wiki - 메인](./Cloud_Wiki_Main)
+- [Cloud Wiki - 메인](./Cloud-Wiki-Main)
 - [Big Bang 방식 수작업 배포 설계](./Big-Bang)
 
 </div>
