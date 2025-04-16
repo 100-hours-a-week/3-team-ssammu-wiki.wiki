@@ -118,7 +118,8 @@ uvicorn main:app --host 0.0.0.0 --port 80 &
 <!-- notionvc: 439a98a5-2b6d-49bc-8ea1-62ac761183e1 -->
 
 # 수작업 배포 아키텍처 다이어그램
-![SSMU_MVP](https://github.com/user-attachments/assets/75131a90-32fa-4313-921e-b2f9c4568dc2)
+![SSMU_MVP](https://github.com/user-attachments/assets/5222b8d6-9265-4461-ad98-a4f0bd4823e7)
+- 3c 리전: 장애 대비 / 이중화 설계 목적으로 미리 구성
 
 # 한계 및 문제점
 ### 📌 기술적 한계
