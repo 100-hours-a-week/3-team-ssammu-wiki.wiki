@@ -59,6 +59,7 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
 #### 요청 예시
 ```json
 {
+"id": 1,
 "file_url": "https://your-s3-bucket.s3.amazonaws.com/yourfile.pdf"
 }
 ```
