@@ -38,6 +38,7 @@
 
 - [☁️ 메인](./Cloud-Wiki-Main)
 - [💥 Big Bang 방식 수작업 배포 설계](./Big-Bang)
+- [🛗 CI 파이프라인 구축](./Continuous-Integration)
 - [🚚 CD 파이프라인 설계](./Continous-Deployment)
 
 </div>
