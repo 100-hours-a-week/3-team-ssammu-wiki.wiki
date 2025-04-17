@@ -201,6 +201,8 @@ POST /resume/extract
   }
 }
 ```
+<img width="1443" alt="image" src="https://github.com/user-attachments/assets/8cb61f21-4060-4cd0-843b-2292b0a26683" />
+
 
 ### 이력서 초안 생성
 ```http
