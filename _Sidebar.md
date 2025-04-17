@@ -33,10 +33,10 @@
 
 ## 🥝 위키
 <details>
-<summary>☁️ CLOUD WIKI</summary>
+<summary>☕️ CLOUD WIKI</summary>
 <div markdown="1">
 
-- [메인](./Cloud-Wiki-Main)
+- [☁️ 메인](./Cloud-Wiki-Main)
 - [Big Bang 방식 수작업 배포 설계](./Big-Bang)
 - [🚚 CD 설계](./🚚-Continous-Deployment)
 
