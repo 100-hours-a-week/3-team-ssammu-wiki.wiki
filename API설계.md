@@ -57,10 +57,10 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
 - **Method:** POST
 
 #### 요청 예시
-```
-POST /resume/extract
-Content-Type: multipart/form-data
-file: resume.pdf
+```json
+{
+"file_url": "https://your-s3-bucket.s3.amazonaws.com/yourfile.pdf"
+}
 ```
 
 #### 응답 예시
@@ -91,7 +91,8 @@ file: resume.pdf
 - 서버 오류 (500)
 ```json
 {
-  "detail": "LLM 응답 오류: JSON 디코딩 실패"
+  "message": "llm_response_decode_failed",
+  "data": "LLM 응답 오류: JSON 디코딩 실패"
 }
 ```
 
