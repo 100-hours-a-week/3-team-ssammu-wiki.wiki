@@ -47,7 +47,7 @@
 <summary>☕️ BE WIKI</summary>
 <div markdown="1">
 
-- [ERD 설계](./ERD)
+- [ERD & 테이블 정의서](./ERD)
 
 </div>
 </details>
