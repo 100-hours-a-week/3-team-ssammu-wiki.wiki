@@ -30,4 +30,4 @@
 - **Frontend**: -
 - **Backend**: -
 - **DB**: -
-- **Deployment**: -
+- **Deployment**: - AWS, GCP
