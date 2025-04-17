@@ -6,7 +6,7 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
 ## API 엔드포인트 목록
 
 | 엔드포인트 | Method | 설명 | 실시간 여부 |
-| --- | --- | --- |
+| --- | --- | --- | --- |
 | `/feedback/interview` | POST | 사용자의 CS 면접 답변에 대한 피드백 제공 | O |
 | `/resume/extract` | POST | 이력서(PDF)에서 주요 정보 추출 | X |
 | `/resume/draft` | POST | 사용자 정보를 바탕으로 이력서 초안(docx) 생성 | O |
