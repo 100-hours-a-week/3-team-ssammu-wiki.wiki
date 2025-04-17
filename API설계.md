@@ -64,14 +64,34 @@ file: resume.pdf
 ```
 
 #### 응답 예시
+- 성공 (200)
 ```json
 {
-  "message": "extraction_success",
-  "data": {
-    "name": "홍길동",
-    "email": "hong@example.com",
-    "skills": ["Python", "FastAPI", "ML"]
-  }
+	"message": "extraction_success",
+	"data": {
+	"certification_count": 2,
+	"project_count": 3,
+	"major_type": "컴퓨터공학",
+	"company_type": "스타트업",
+	"work_period": "2년 6개월",
+	"position": "백엔드 개발자",
+	"extra_info": "FastAPI, PostgreSQL, Docker 등 웹 백엔드 개발 경험"
+	}
+}
+```
+
+- 입력 오류 (400)
+```json
+{
+  "message": "invalid_file_type",
+  "data": null
+}
+```
+
+- 서버 오류 (500)
+```json
+{
+  "detail": "LLM 응답 오류: JSON 디코딩 실패"
 }
 ```
 
