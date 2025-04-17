@@ -3,6 +3,8 @@
 이 위키는 프로젝트의 클라우드 인프라, CI/CD, IaC, 보안 및 운영 관련 전반적인 내용을 문서화한 공간입니다. 각 섹션은 실제 구성 시 참고할 수 있도록 다이어그램, 도구, 정책 등을 포함하고 있습니다.
 
 ## [Big Bang 수동 배포 설계](./Big-Bang)
+## [CI 파이프라인 구축](./Continuous-Integration)
+## [CD 파이프라인 구축](./Continuous-Deployment)
 
 ---
 
