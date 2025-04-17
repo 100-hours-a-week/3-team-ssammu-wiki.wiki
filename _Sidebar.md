@@ -38,6 +38,7 @@
 
 - [메인](./Cloud-Wiki-Main)
 - [Big Bang 방식 수작업 배포 설계](./Big-Bang)
+- [🚚 CD 설계](./🚚-Continous-Delivery-Deployment)
 
 </div>
 </details>
