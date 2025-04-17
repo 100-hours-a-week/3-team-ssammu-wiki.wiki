@@ -56,8 +56,9 @@ jobs:
           chmod +x ./scripts/deploy.sh
           ./scripts/deploy.sh
 </code></pre>
-<h2><code>deploy.sh</code> – GCS 기반 자동 배포 스크립트 (Self-Hosted Runner용)</h2>
-<pre><code class="language-yaml">#!/bin/bash
+## GCS 기반 자동 배포 스크립트 (Self-Hosted Runner용)
+```
+!/bin/bash
 
 # 📍 경로 설정
 GCS_BUCKET_NAME=careerbee-deploy-artifacts
@@ -95,7 +96,7 @@ pip install -r requirements.txt
 pkill -f 'uvicorn' || echo &quot;기존 AI 프로세스 없음&quot;
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 &gt; $LOG_DIR/ai.log 2&gt;&amp;1 &amp;
 
-echo &quot;✅ 배포 완료&quot;
+echo ✅ 배포 완료
 
-</code></pre>
+```
 <!-- notionvc: 690aa3fc-e367-43a5-a1f7-514b3bfe5bff -->
