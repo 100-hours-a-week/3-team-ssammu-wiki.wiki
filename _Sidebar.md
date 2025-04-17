@@ -32,6 +32,7 @@
 - [🌱 환경설정](./Env-Setting)
 
 ## 🥝 위키
+- [📚 BE WIKI](./BE-WIKI)
 <details>
 <summary>☕️ CLOUD WIKI</summary>
 <div markdown="1">
@@ -53,7 +54,6 @@
 </details>
 </div>
 </details>
-- [BE WIKI](./BE-WIKI)
 <details>
 <summary>☕️ FE WIKI</summary>
 <div markdown="1">
