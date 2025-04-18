@@ -55,7 +55,7 @@ jobs:
           ./scripts/deploy.sh
 </code></pre>
 ## GCS 기반 자동 배포 스크립트 (Self-Hosted Runner용)
-```
+```bash
 !/bin/bash
 
 # 📍 경로 설정
