@@ -33,6 +33,7 @@
 
 ## 🥝 위키
 - [📚 BE WIKI](./BE-WIKI)
+- [🎨 FE WIKI](./FE-WIKI)
 - [☁️ CLOUD WIKI](./Cloud-Wiki-Main)
 - [🤖 AI WIKI](./AI-Wiki)
 
@@ -50,7 +51,7 @@
 <summary>☕️ FE WIKI</summary>
 <div markdown="1">
 
-- [기술 스택 선정](./fe-tech-stack)
+
 
 </div>
 </details>
