@@ -150,7 +150,7 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 ---
 
 # 7. GitHub Actions 설정 파일 예시
-
+- 프론트엔드 기준
 ```yaml
 name: CI Pipeline
 
@@ -213,7 +213,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: google-github-actions/upload-cloud-storage@v1
         with:
-          path: dist/
+          path: frontend/dist/
           destination: ${{ env.GCS_BUCKET }}
           credentials: ${{ env.GCP_SA_KEY }}
 
