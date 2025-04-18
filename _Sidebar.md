@@ -34,6 +34,7 @@
 ## 🥝 위키
 - [📚 BE WIKI](./BE-WIKI)
 - [☁️ CLOUD WIKI](./Cloud-Wiki-Main)
+- [🤖 AI WIKI](./AI-Wiki)
 
 <details>
 <summary>☕️ BE WIKI</summary>
