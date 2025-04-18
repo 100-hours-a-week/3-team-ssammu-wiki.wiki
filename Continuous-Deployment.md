@@ -68,26 +68,26 @@ AI_DIR=$RELEASE_DIR/ai
 LOG_DIR=~/logs
 mkdir -p $BACKEND_DIR $FRONTEND_DIR $AI_DIR $LOG_DIR
 
-echo &quot;✅ [1] GCS에서 최신 빌드 파일 다운로드&quot;
+echo GCS에서 최신 빌드 파일 다운로드
 
-echo &quot;📦 백엔드 JAR 다운로드...&quot;
+echo 백엔드 JAR 다운로드...
 gsutil cp gs://$GCS_BUCKET_NAME/backend/app-latest.jar $BACKEND_DIR/app.jar
 
-echo &quot;📦 프론트엔드 정적 파일 다운로드...&quot;
+echo 프론트엔드 정적 파일 다운로드...
 gsutil -m cp -r gs://$GCS_BUCKET_NAME/frontend/* $FRONTEND_DIR/
 
-echo &quot;📦 AI 서버 압축 파일 다운로드 및 해제...&quot;
+echo AI 서버 압축 파일 다운로드 및 해제...
 gsutil cp gs://$GCS_BUCKET_NAME/ai/ai-latest.zip $AI_DIR/
 unzip -o $AI_DIR/ai-latest.zip -d $AI_DIR/
 
-echo &quot;🛠️ [2] 백엔드 프로세스 교체&quot;
+echo 백엔드 프로세스 교체
 pkill -f 'app.jar' || echo &quot;기존 백엔드 프로세스 없음&quot;
 nohup java -jar $BACKEND_DIR/app.jar &gt; $LOG_DIR/backend.log 2&gt;&amp;1 &amp;
 
-echo &quot;🛠️ [3] 프론트엔드 정적 파일 덮어쓰기&quot;
+echo 프론트엔드 정적 파일 덮어쓰기
 sudo cp -r $FRONTEND_DIR/* /var/www/html/
 
-echo &quot;🛠️ [4] AI 서버 재시작&quot;
+echo AI 서버 재시작
 cd $AI_DIR
 source venv/bin/activate || python3 -m venv venv &amp;&amp; source venv/bin/activate
 pip install -r requirements.txt
@@ -97,8 +97,8 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 &gt; $LOG_DIR/ai.log 2&gt;&amp
 echo ✅ 배포 완료
 
 ```
-<!-- notionvc: 690aa3fc-e367-43a5-a1f7-514b3bfe5bff -->
 
 
-> 📌 본 페이지는 <strong>2025년 4월 17일</strong>에 마지막으로 업데이트되었습니다.
+
+> 📌 본 페이지는 **2025년 4월 18일**에 마지막으로 업데이트되었습니다.
 
