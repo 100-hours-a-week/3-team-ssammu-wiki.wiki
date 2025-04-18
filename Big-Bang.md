@@ -27,6 +27,16 @@
 - 서브도메인(`fe.domain.com`, [`api.domain.com`](http://api.domain.com) 등) 을 설정하여 구조적 URL 구성 가능
 - 특히 **OAuth2 기반 로그인**을 도입한 서비스 특성 상, **Redirect URI에 사용할 고정 도메인 확보가 필수적**임
 
+### 📑 서브도메인 매핑 정책
+서비스 영역 | 서브도메인 | 포트/라우팅 방식 | 설명
+-- | -- | -- | --
+프론트엔드 (Next.js) | www.careerbee.co.kr | 80, 443 (Nginx 정적 서빙) | Nginx를 통해 /var/www/html 경로에 있는 빌드 파일 제공
+백엔드 (Spring Boot) | api.careerbee.co.kr | 8080 (직접 호출 또는 Nginx 리버스 프록시) | REST API 요청 처리
+AI 서버 (FastAPI) | ai.careerbee.co.kr | 8000 (직접 호출 또는 Nginx 리버스 프록시) | AI 모델 응답 처리용 API
+DB (MySQL) | - (내부용) | 3306 (내부 접속) | 외부 비공개, 서버 내 서비스 간 접근만 허용
+
+
+
 ## 🌐 Nginx 도입 배경 및 구성 방식
 
 - **프론트엔드 정적 리소스(HTML/CSS/JS) 서빙**을 위해 경량 웹 서버 필요
