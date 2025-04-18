@@ -33,17 +33,8 @@
 
 ## 🥝 위키
 - [📚 BE WIKI](./BE-WIKI)
-<details>
-<summary>☕️ CLOUD WIKI</summary>
-<div markdown="1">
+- [☁️ CLOUD WIKI](./Cloud-Wiki-Main)
 
-- [☁️ 메인](./Cloud-Wiki-Main)
-- [💥 Big Bang 방식 수작업 배포 설계](./Big-Bang)
-- [🛗 CI 파이프라인 구축](./Continuous-Integration)
-- [🚚 CD 파이프라인 설계](./Continous-Deployment)
-
-</div>
-</details>
 <details>
 <summary>☕️ BE WIKI</summary>
 <div markdown="1">
