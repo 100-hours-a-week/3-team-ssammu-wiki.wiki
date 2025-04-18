@@ -15,6 +15,25 @@
 
 ---
 
+## 🧱 단계별 설계 문서
+
+### ✅ [Big Bang 수동 배포 설계](./Big-Bang)
+- GCP VM 수동 배포 구성 (FE/BE/AI 통합)
+- Nginx, 도메인 연결, Cloud DNS 구성
+- deploy.sh, rollback.sh 스크립트 기반 수작업 운영
+
+### ✅ [CI 파이프라인 구축](./Continuous-Integration)
+- GitHub Actions 기반 자동화된 Lint/Build/Test 파이프라인 구성
+- 브랜치 전략에 따른 조건부 실행
+- GCS에 아티팩트 업로드 → CD와 연동
+
+### ✅ [CD 파이프라인 구축](./Continuous-Deployment)
+- GCE 내부 Self-Hosted Runner 설치
+- deploy.sh로 GCS에서 자동 다운로드 후 실행
+- 운영환경 기준 자동화된 서비스 교체 및 재시작
+
+---
+
 ## **📐 01. 아키텍처 개요**
 
 - GCP 기반 초기 단일 VM 구성 → EKS 기반 마이크로서비스로 전환
@@ -46,15 +65,19 @@
 ### **파이프라인 개요**
 **배포 플로우**
 ```
-개발자 Git Push 
-         ↓ 
-    GitHub Actions (CI) - Lint/Test/Build → Docker 이미지 Build & Push
-         ↓
-   Helm Chart 업데이트
-         ↓
-    Argo CD 자동 동기화 (GitOps)
-         ↓
-    EKS에 자동 배포
+개발자 Git Push
+       ↓
+GitHub Actions (CI)
+   - Lint
+   - Test
+   - Build
+   - Docker 이미지 Build & Push
+       ↓
+Helm Chart 업데이트
+       ↓
+Argo CD 자동 동기화 (GitOps)
+       ↓
+EKS에 자동 배포
 ```
 
 | 단계 | 도구 | 기능 |
@@ -70,26 +93,7 @@
 
 ---
 
-## 🧱 04. 단계별 설계 문서
-
-### ✅ [Big Bang 수동 배포 설계](./Big-Bang)
-- GCP VM 수동 배포 구성 (FE/BE/AI 통합)
-- Nginx, 도메인 연결, Cloud DNS 구성
-- deploy.sh, rollback.sh 스크립트 기반 수작업 운영
-
-### ✅ [CI 파이프라인 구축](./Continuous-Integration)
-- GitHub Actions 기반 자동화된 Lint/Build/Test 파이프라인 구성
-- 브랜치 전략에 따른 조건부 실행
-- GCS에 아티팩트 업로드 → CD와 연동
-
-### ✅ [CD 파이프라인 구축](./Continuous-Deployment)
-- GCE 내부 Self-Hosted Runner 설치
-- deploy.sh로 GCS에서 자동 다운로드 후 실행
-- 운영환경 기준 자동화된 서비스 교체 및 재시작
-
----
-
-## 📦 05. IaC 구성 전략 (Terraform)
+## 📦 04. IaC 구성 전략 (Terraform)
 
 - 디렉토리 분리: `modules`, `environments`, `backend.tf`
 - 환경 분리: `dev`, `stg`, `prod` 별 workspace
@@ -108,42 +112,49 @@ terraform/
 
 ---
 
-## 🩺 06. 모니터링 및 관측성 구성
+## 🩺 05. 모니터링 및 관측성 구성
 
-목적	도구
-Metrics	Prometheus, CloudWatch
-Logs	Loki, EFK Stack
-Tracing	Tempo, Jaeger
-Alerting	AlertManager + Slack 연동
+| 목적     | 도구                    |
+|----------|-------------------------|
+| Metrics  | Prometheus, CloudWatch |
+| Logs     | Loki, EFK Stack         |
+| Tracing  | Tempo, Jaeger           |
+| Alerting | AlertManager + Slack 연동 |
+
+---
+
+## 🔒 06. 보안 정책
+
+- IAM: Least Privilege 원칙, Role 기반 접근 제어
+- Secrets: AWS Secrets Manager or SOPS
+- 네트워크: 보안 그룹 제한, Bastion 전용 접근
 
 ---
 
-## 🔒 07. 보안 정책
-IAM: Least Privilege 원칙, Role 기반 접근 제어
+## 💥 07. 장애 대응 및 백업
 
-Secrets: AWS Secrets Manager or SOPS
-
-네트워크: 보안 그룹 제한, Bastion 전용 접근
+- RTO 1시간, RPO 5분 목표
+- RDS 스냅샷 자동화, S3 버전 관리
+- DR 시나리오: 스크립트 기반 리전 재구성
 
 ---
-## 💥 08. 장애 대응 및 백업
-RTO 1시간, RPO 5분 목표
 
-RDS 스냅샷 자동화, S3 버전 관리
+## 🛠️ 08. 사용 도구 및 버전
 
-DR 시나리오: 스크립트 기반 리전 재구성
+| 도구            | 버전   | 설명             |
+|-----------------|--------|------------------|
+| Terraform       | 1.6.x  | IaC 구성         |
+| Helm            | 3.x    | Kubernetes 패키징 |
+| Argo CD         | 2.x    | GitOps CD        |
+| GitHub Actions  | 최신   | CI               |
+| Prometheus      | 2.x    | 모니터링 시스템  |
+| Grafana         | 9.x    | 시각화 대시보드  |
+| Trivy           | 최신   | 컨테이너 보안 스캔 |
 
-## 🛠️ 09. 사용 도구 및 버전
+---
 
-도구	버전	설명
-Terraform	1.6.x	IaC
-Helm	3.x	K8s 패키징
-Argo CD	2.x	GitOps CD
-GitHub Actions	최신	CI
-Prometheus	2.x	모니터링
-Grafana	9.x	시각화
-Trivy	최신	이미지 보안
 ## 📎 참고 문서
-[Argo CD 공식 문서]
-[Terraform 베스트 프랙티스]
-[GitHub Actions 문서]
+
+- [Argo CD 공식 문서](https://argo-cd.readthedocs.io/)
+- [Terraform 베스트 프랙티스](https://developer.hashicorp.com/terraform)
+- [GitHub Actions 공식 문서](https://docs.github.com/en/actions)
