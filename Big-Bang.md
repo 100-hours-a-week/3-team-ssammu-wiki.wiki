@@ -17,7 +17,7 @@
 
 ## 🖥️ GCP Compute Engine 단일 인스턴스 배포 구조
 
-- 하나의 인스턴스에 **프론트엔드(Next.js)**, **백엔드(Spring Boot)**, **AI 서버(FastAPI)**, **DB(MySQL)**을 모두 구성하여 배포
+- 하나의 인스턴스에 **프론트엔드(Next.js)**, **백엔드(Spring Boot)**, **AI 서버(FastAPI)**, **DB(MySQL)** 을 모두 구성하여 배포
 - **도메인 연결** 및 **정적 리소스 서빙**을 위해 `Nginx` 웹서버를 도입
 
 ## 🌍 도메인 및 DNS 설정
