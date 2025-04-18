@@ -19,7 +19,7 @@
 
 ### ✅ [Big Bang 수동 배포 설계](./Big-Bang)
 - GCP VM 수동 배포 구성 (FE/BE/AI 통합)
-- Nginx, 도메인 연결, Cloud DNS 구성
+- Nginx 설치, 도메인 연결, Cloud DNS 구성
 - deploy.sh, rollback.sh 스크립트 기반 수작업 운영
 
 ### ✅ [CI 파이프라인 구축](./Continuous-Integration)
@@ -133,9 +133,9 @@ terraform/
 
 ## 💥 07. 장애 대응 및 백업
 
-- RTO 1시간, RPO 5분 목표
+- RTO(복구 시간) 1시간, RPO(복구 시점) 5분 목표
 - RDS 스냅샷 자동화, S3 버전 관리
-- DR 시나리오: 스크립트 기반 리전 재구성
+- DR(장애 복구) 시나리오: 스크립트 기반 리전 재구성
 
 ---
 
