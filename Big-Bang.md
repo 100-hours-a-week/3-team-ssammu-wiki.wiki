@@ -281,6 +281,8 @@ bash rollback.sh
     - CIDR: `192.168.10.0/24`
     - GCP 리전: `asia-northeast3a`
 - **Compute Engine (FE + BE + AI + DB)**
+    - 머신 유형: `g2-standard-4`
+      - vCPU: 4개, 메모리(RAM): 16GB
     - 프론트/백엔드, AI 처리 로직, 데이터베이스가 모두 포함된 단일 VM
     - 퍼블릭 IP가 할당되어 있고, Cloud DNS를 통해 도메인으로 접근 가능
     - 사용자 요청과 개발자 배포 모두 이 인스턴스를 중심으로 이루어짐
