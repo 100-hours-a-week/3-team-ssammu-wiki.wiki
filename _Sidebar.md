@@ -45,18 +45,7 @@
 
 </div>
 </details>
-</div>
-</details>
-<details>
-<summary>☕️ FE WIKI</summary>
-<div markdown="1">
 
-
-
-</div>
-</details>
-</div>
-</details>
 <details>
 <summary>☕️ AI WIKI</summary>
 <div markdown="1">
