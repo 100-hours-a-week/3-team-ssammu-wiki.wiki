@@ -161,7 +161,7 @@
     - ✅ React 18.x, App Router, RSC, SSG/CSR 조합과 호환성 보장
     - ✅ generateStaticParams, generateMetadata 등 SEO/SSG 기능 안정화
     - ✅ 정적 라우트 표시기 도입
-    - 🔺 v.15.1+은 일부 서드파티 도구(shadcn-ui, react-hook-form)와의 **호환성 불안정** 보고되었고, 추가된 기능의 필요성에 비해 안정성 확보가 안됨. v15.0.4는 리액트 19로의 마이그레이션을 위한 안정화 →
+    - 🔺 v.15.1+은 일부 서드파티 도구(shadcn-ui, react-hook-form)와의 **호환성 불안정** 보고되었고, 추가된 기능의 필요성에 비해 안정성 확보가 안됨. v15.0.4는 리액트 19로의 마이그레이션을 위한 안정화 → 예정 없음.
     - 🔻 v13~14는 App Router 실험적, SEO 기능 미완성
 5. **결론**
     
