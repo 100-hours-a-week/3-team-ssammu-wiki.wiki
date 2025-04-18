@@ -81,18 +81,18 @@ gsutil cp gs://$GCS_BUCKET_NAME/ai/ai-latest.zip $AI_DIR/
 unzip -o $AI_DIR/ai-latest.zip -d $AI_DIR/
 
 echo 백엔드 프로세스 교체
-pkill -f 'app.jar' || echo &quot;기존 백엔드 프로세스 없음&quot;
-nohup java -jar $BACKEND_DIR/app.jar &gt; $LOG_DIR/backend.log 2&gt;&amp;1 &amp;
+pkill -f 'app.jar' || echo 기존 백엔드 프로세스 없음
+nohup java -jar $BACKEND_DIR/app.jar $LOG_DIR/backend.log
 
 echo 프론트엔드 정적 파일 덮어쓰기
 sudo cp -r $FRONTEND_DIR/* /var/www/html/
 
 echo AI 서버 재시작
 cd $AI_DIR
-source venv/bin/activate || python3 -m venv venv &amp;&amp; source venv/bin/activate
+source venv/bin/activate || python3 -m venv venv source venv/bin/activate
 pip install -r requirements.txt
-pkill -f 'uvicorn' || echo &quot;기존 AI 프로세스 없음&quot;
-nohup uvicorn main:app --host 0.0.0.0 --port 8000 &gt; $LOG_DIR/ai.log 2&gt;&amp;1 &amp;
+pkill -f 'uvicorn' || echo 기존 AI 프로세스 없음
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 $LOG_DIR/ai.log
 
 echo ✅ 배포 완료
 
