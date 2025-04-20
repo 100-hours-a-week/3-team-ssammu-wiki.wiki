@@ -49,6 +49,24 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
   "data": null
 }
 ```
+### 호출 예시 요약 - CS 피드백 
+```http
+POST /feedback/interview
+```
+요청 본문:
+```json
+{
+  "question": "상태 관리 라이브러리의 특징은 무엇인가요",
+  "user_answer": "Redux와 MobX가 있습니다."
+}
+```
+응답:
+```json
+{
+  "message": "feedback_success",
+  "data": "Redux는... MobX는..."
+}
+```
 
 ---
 
@@ -96,6 +114,24 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
   "data": "LLM 응답 오류: JSON 디코딩 실패"
 }
 ```
+
+### 호출 예시 요약 - 이력서 추출
+```http
+POST /resume/extract
+```
+요청: multipart/form-data (PDF 파일)
+응답:
+```json
+{
+  "message": "extraction_success",
+  "data": {
+    "name": "홍길동",
+    "email": "hong@example.com",
+    "skills": ["Python", "FastAPI", "Machine Learning"]
+  }
+}
+```
+<img width="1443" alt="image" src="https://github.com/user-attachments/assets/8cb61f21-4060-4cd0-843b-2292b0a26683" />
 
 ---
 
@@ -148,65 +184,7 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
 }
 ```
 
----
-
-## 서비스 아키텍처 내 API 연동 구조
-
-```plaintext
-[프론트엔드/UI]
-    ↓ HTTP 요청
-[백엔드 서버]
-    ↓ RESTful API 호출
-[AI 서버 (API)]
-    ↓ 모델 추론 요청
-[AI 모델]
-```
-
-본 API는 AI 서버와 프론트엔드/백엔드 간 명확한 인터페이스를 제공하며, 서비스 각 구성 요소의 역할을 분리하여 유지보수성과 확장성을 높입니다.
-
----
-
-## 호출 예시 요약
-
-### CS 피드백
-```http
-POST /feedback/interview
-```
-요청 본문:
-```json
-{
-  "question": "상태 관리 라이브러리의 특징은 무엇인가요",
-  "user_answer": "Redux와 MobX가 있습니다."
-}
-```
-응답:
-```json
-{
-  "message": "feedback_success",
-  "data": "Redux는... MobX는..."
-}
-```
-
-### 이력서 추출
-```http
-POST /resume/extract
-```
-요청: multipart/form-data (PDF 파일)
-응답:
-```json
-{
-  "message": "extraction_success",
-  "data": {
-    "name": "홍길동",
-    "email": "hong@example.com",
-    "skills": ["Python", "FastAPI", "Machine Learning"]
-  }
-}
-```
-<img width="1443" alt="image" src="https://github.com/user-attachments/assets/8cb61f21-4060-4cd0-843b-2292b0a26683" />
-
-
-### 이력서 초안 생성
+### 호출 예시 요약 - 이력서 초안 생성
 ```http
 POST /resume/draft
 ```
@@ -232,4 +210,22 @@ POST /resume/draft
   }
 }
 ```
+
+---
+
+## 서비스 아키텍처 내 API 연동 구조
+
+```plaintext
+[프론트엔드/UI]
+    ↓ HTTP 요청
+[백엔드 서버]
+    ↓ RESTful API 호출
+[AI 서버 (API)]
+    ↓ 모델 추론 요청
+[AI 모델]
+```
+
+본 API는 AI 서버와 프론트엔드/백엔드 간 명확한 인터페이스를 제공하며, 서비스 각 구성 요소의 역할을 분리하여 유지보수성과 확장성을 높입니다.
+
+---
 
