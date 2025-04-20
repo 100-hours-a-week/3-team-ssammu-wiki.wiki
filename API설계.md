@@ -212,8 +212,6 @@ POST /resume/draft
 ---
 
 ### 서비스 아키텍처 내 API 연동 구조
-
-<details> <summary>Mermaid 코드 보기</summary>
 sequenceDiagram
     participant User as 사용자 (브라우저)
     participant FE as 프론트엔드
@@ -230,8 +228,6 @@ sequenceDiagram
     AI-->>BE: 생성된 피드백 응답
     BE-->>FE: 최종 피드백 결과 반환
     FE-->>User: 피드백 표시
-</details>
-
 
 본 API는 AI 서버와 프론트엔드/백엔드 간 명확한 인터페이스를 제공하며, 서비스 각 구성 요소의 역할을 분리하여 유지보수성과 확장성을 높임.
 
