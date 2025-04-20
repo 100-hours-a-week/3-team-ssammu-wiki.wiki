@@ -213,7 +213,7 @@ POST /resume/draft
 
 ### 서비스 아키텍처 내 API 연동 구조
 
-<img width="576" alt="스크린샷 2025-04-21 오전 4 24 48" src="https://github.com/user-attachments/assets/df7bdca2-d56c-4f0d-a4cb-208536ac10b0" />
+<img width="800" alt="스크린샷 2025-04-21 오전 4 24 48" src="https://github.com/user-attachments/assets/df7bdca2-d56c-4f0d-a4cb-208536ac10b0" />
 
 
 
