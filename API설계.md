@@ -49,7 +49,7 @@ AI 기반 커리어 탐색 서비스의 기능 구현을 위한 API 설계를 �
   "data": null
 }
 ```
-### 호출 예시 요약 - CS 피드백 
+### 호출 예시 
 ```http
 POST /feedback/interview
 ```
@@ -115,7 +115,7 @@ POST /feedback/interview
 }
 ```
 
-### 호출 예시 요약 - 이력서 추출
+### 호출 예시
 ```http
 POST /resume/extract
 ```
@@ -184,7 +184,7 @@ POST /resume/extract
 }
 ```
 
-### 호출 예시 요약 - 이력서 초안 생성
+### 호출 예시
 ```http
 POST /resume/draft
 ```
