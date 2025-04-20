@@ -76,12 +76,6 @@
 <div markdown="1">
 
 - [[🧾 WEEK 1 팀 회고록|WEEK-1-팀-회고록]]
-- [[🙋 WEEK 1 개인 회고록 mumu|WEEK-1-개인-회고록-mumu]]
-- [[🙋🏻‍♀️ WEEK 1 개인 회고록 emily|WEEK-1-개인-회고록-emily]]
-- [[🙋 WEEK 1 개인 회고록 morgan|WEEK-1-개인-회고록-morgan]]
-- [[🙋 WEEK 1 개인 회고록 jun|WEEK-1-개인-회고록-jun]]
-- [[🙋🏻‍♀️ WEEK 1 개인 회고록 ellina|WEEK-1-개인-회고록-ellina]]
-- [[🙋🏻‍♀️ WEEK 1 개인 회고록 dain|WEEK-1-개인-회고록-dain]]
 
 </div>
 </details>
