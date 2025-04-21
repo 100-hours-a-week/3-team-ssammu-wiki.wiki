@@ -1,0 +1,212 @@
+# 4단계 - Docker 컨테이너화 배포
+
+# 📐 컨테이너 구조 다이어그램
+![CareerBee_Docker drawio](https://github.com/user-attachments/assets/72cecd3c-d4ee-44d5-bd77-4d1f4c5656f3)
+
+
+# ⚓ 컨테이너 배포 전략 설계
+
+## **🧩** 도입 배경 및 필요성
+
+- **환경 일관성 확보**: 개발자의 로컬 환경과 서버 환경 간의 차이(예: OS, 패키지 버전, 설정 파일 등)로 인해 발생할 수 있는 실행 오류를 제거
+- **배포 속도 개선**: 이미지 단위 배포로 평균 배포 시간 15~20분 → 5분 이내로 단축
+- **운영 자동화 기반 마련**: GitHub Actions + ECR 연계로 자동화 가능한 구조 도입
+- **의존성 관리 용이**: 각 서비스 런타임을 컨테이너 내부에서 독립적으로 구성 가능
+- **확장성 확보**: 향후 ECS 또는 Kubernetes 환경으로의 전환도 유연하게 대응 가능
+
+### 🪓 **FE/BE/AI 서비스 단위 컨테이너화의 필요성**
+
+- 현재 우리 서비스는 스프린트 기간 내 다음과 같은 기능 업데이트가 예정되어 있으며, 각각의 기능이 안정적이고 독립적으로 운영되어야 한다:
+    
+    1️⃣ **이력서 초안 자동 작성 기능** – 백엔드 및 AI 서버 연동 중심
+    
+    2️⃣ **일일 CS 대회 및 랭킹 시스템** – 정확한 시간에 배포되어야 하는 백엔드 중심 기능
+    
+    3️⃣ **IT 기업 추천 및 시각화** – 프론트엔드 및 AI 연계 필요
+    
+    4️⃣ **면접 질문 큐레이팅 및 답변 첨삭 기능** – FastAPI 기반 AI 분석 로직이 별도로 구동됨
+    
+    이처럼 프론트엔드, 백엔드, AI 분석 로직이 명확히 분리되어 있으며,
+    컨테이너화를 통해 다음과 같은 이점을 얻을 수 있다:
+    
+    - **독립적인 빌드 및 배포**: 예를 들어 AI 분석 모델만 업데이트하더라도 다른 컴포넌트는 영향을 받지 않음
+    - **장애 전파 차단**: 하나의 컨테이너에 장애가 발생하더라도 다른 서비스는 영향을 받지 않음
+    - **무중단 배포 및 빠른 롤백**: 컨테이너 이미지 기반 배포로 짧은 다운타임 내 배포 가능
+    - **정시 운영 기능에 대한 신뢰도 확보**: 일일 대회와 같은 이벤트 중심 기능이 특정 시간에 맞춰 실행되어야 하는 경우, 백엔드의 실행 환경을 고정하고, 컨테이너 단위로 배포함으로써 실행 시점의 예측 가능성과 안정성을 확보
+
+## 도입 범위
+
+| 서비스 | 도입 여부 | 도입 이유 |
+| --- | --- | --- |
+| 프론트엔드 (Next.js + Vite) | ✅ | 정적 리소스를 이미지로 패키징하여 빌드 → 전송 구조 단순화 |
+| 백엔드 (Spring Boot) | ✅ | `.jar` 실행 환경을 Docker 이미지화하여 배포 편의성 향상 |
+| AI 서버 (FastAPI) | ✅ | Python + Uvicorn 환경 및 의존성 패키지를 포함한 이미지 구성으로 실행 안정성 확보 |
+| DB (MySQL) | ❌ | RDS 인스턴스 사용 → Docker로 컨테이너화하지 않음 |
+
+## 🖼️ 이미지 관리 전략
+
+### **레지스트리 도입 - AWS Elastic Container Registry**
+
+| 항목 | ECR 선택 이유 |
+| --- | --- |
+| **보안 및 권한 제어** | AWS IAM을 통한 세분화된 접근 제어 가능 – 개발자별 Push/Pull 권한 설정 가능 |
+| **요금 및 효율** | Docker Hub와 달리 Pull rate 제한 없음 – 비공개 이미지에 최적 |
+| **성능** | EC2와 동일한 리전 내 레지스트리이므로 이미지 Pull 속도 빠름 |
+| **CI/CD 통합** | GitHub Actions + AWS ECR 공식 액션 연동으로 자동화 쉬움 |
+| **아키텍처 통합성** | 하나의 AWS 계정 내에서 빌드, 배포, 이미지 보관까지 통합 관리 가능 |
+
+### 🏷️ **태깅 전략**
+
+| 태그 명 | 용도 | 생성 시점 | 비고 |
+| --- | --- | --- | --- |
+| `dev-<커밋해시>` | 개발 환경 테스트용 | `dev` 브랜치 빌드 시 | QA 서버 등에 사용, 커밋 기반 추적 가능 |
+| `stage-<버전>` | 스테이징 환경 반영 | 수동 태깅 또는 특정 PR 병합 시 | 실제 운영 반영 직전 테스트에 사용 |
+| `prod-<릴리즈버전>` | 운영 환경 반영 | `main` 배포 승인 시 | 운영 환경에서 사용하는 고정 버전 |
+
+### ⚙️ 배포 플로우 요약
+
+- GitHub Actions:
+    - 브랜치 또는 PR 기준 자동 빌드 → ECR에 이미지 Push
+    - 태그 전략 기반으로 버전 구분 (예: `prod-1.2.3`)
+- EC2 서버:
+    - `docker-compose pull` → `docker-compose up -d`
+    - 변경된 서비스만 이미지 갱신 가능 (무중단 배포 기반)
+        
+        
+        | 구분 | docker pull | docker-compose pull |
+        | --- | --- | --- |
+        | 대상 | **개별 이미지** 지정 필요 | `docker-compose.yml`에 정의된 **모든 서비스의 이미지**를 한 번에 |
+        | 사용 위치 | 터미널에서 직접 | Docker Compose 기반 프로젝트 디렉토리 |
+        | 예시 | `docker pull nginx:latest` | `docker-compose pull` |
+        | 장점 | 특정 이미지만 빠르게 가져올 수 있음 | 다수의 컨테이너 서비스를 동시에 업데이트 가능 |
+        | 활용 시점 | 수동 업데이트, 개별 테스트 | CI/CD 또는 운영 환경에서의 **전체 서비스 업데이트 시** |
+
+# **🧾 Docker Compose 파일 예시**
+
+- `docker-compose.yml`
+
+```yaml
+version: '3.8'
+services:
+  frontend:
+    image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-fe:prod-1.0.0
+    ports:
+      - "80:80"
+    restart: always
+
+  backend:
+    image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-be:prod-1.0.0
+    ports:
+      - "8080:8080"
+    restart: always
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=rds.careerbee.ap-northeast-2.rds.amazonaws.com
+
+  ai:
+    image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-ai:prod-1.0.0
+    ports:
+      - "8000:8000"
+    restart: always
+    environment:
+      - MODEL_PATH=/models/careerbee_model.pt
+      - API_KEY=${AI_API_KEY}
+```
+
+# 👷🏻‍♂️ Docker 컨테이너 환경의 CI/CD
+
+> 📌 기존에도 **Self-hosted Runner** 기반의 CI/CD가 구축되어 있었으나, Docker 기반 CI/CD는 다음과 같은 점에서 차별적인 개선 효과가 기대된다:
+> 
+> - **CI/CD의 배포 일관성 향상**: 이전에는 서버에 직접 배포 스크립트를 실행하며 `.jar`, 정적 리소스, Python 가상환경 등을 수동으로 제어해야 했으나, Docker 기반에서는 컨테이너 단위로 통일된 배포 환경을 구성할 수 있음
+> - **의존성 설치 불필요**: 기존에는 백엔드/AI 서버에서 각각 Java/Python 의존성을 설치하고 실행 환경을 설정했지만, Docker 이미지는 빌드시 이미 모든 환경이 포함되므로 `pull`과 `run`만으로 실행됨
+> - **무중단 배포 및 롤백**: 이미지 단위 배포이므로 서비스 중단 없이 빠르게 재배포 및 롤백 가능
+> - **운영 서버 측 자동화 용이성**: `docker-compose pull && up -d` 명령으로 전체 서비스 일괄 갱신 가능하며, 이를 Webhook 또는 SSH 자동화로 연결할 수 있음
+
+### 🔄 CI/CD 통합 흐름도
+
+```
+[1] GitHub Push or PR 발생
+        ↓
+[2] GitHub Actions 실행
+    - 빌드 (FE/BE/AI)
+    - 테스트 및 Lint
+    - ECR에 Docker 이미지 Push
+        ↓
+[3] Slack 알림 전송
+    - 상태: 성공/실패
+    - 커밋, 작성자, 빌드 소요 시간 등 포함
+        ↓
+[4] 운영 서버(EC2) 접속
+    - docker-compose pull
+    - docker-compose up -d
+        ↓
+[5] 배포 완료 및 로그 확인
+    - docker ps
+    - docker logs
+```
+
+## 🔔 Slack 연동을 통한 CI/CD 알림 설정
+
+- **Slack 연동 목적**: 배포 성공/실패 여부, 커밋 정보, 빌드 시간 등을 Slack으로 전달하여 실시간 대응 가능
+- **적용 위치**: GitHub Actions 내 워크플로우 마지막 단계에 삽입
+
+### 🏁 스크립트 예시
+
+```yaml
+- name: Slack Notification
+  if: always()
+  uses: 8398a7/action-slack@v3
+  with:
+    status: ${{ job.status }}
+    fields: repo,message,commit,author,job,took
+  env:
+    SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+```
+
+> 운영 배포 시점과 연동하여 Slack 채널로 빠르게 알림이 가므로, 장애 대응 시간 최소화 및 배포 승인 커뮤니케이션에 용이함
+> 
+
+# 📋 기술 구성 명세
+
+| 항목 | 내용 |
+| --- | --- |
+| 컨테이너 수 | 총 3개 (FE, BE, AI) |
+| 배포 방식 | EC2 내부 Docker Compose 기반 배포 |
+| 베이스 이미지 | FE: `node:18-alpine`, BE: `openjdk:17-alpine`, AI: `python:3.11` |
+| 주요 Dockerfile 설정 | `WORKDIR`, `COPY`, `RUN`, `CMD` 및 healthcheck 등 포함 |
+| 포트 설정 | FE: `80`/`443`, BE: `8080`, AI: `8000` |
+| 환경변수 관리 | `.env` 파일 또는 `docker-compose.yml` 내 `environment:` 블록 활용 |
+| 로그 저장 | `volumes:`로 EC2 로컬에 로그 파일 마운트 |
+
+# ⏱️ **Big Bang 배포 vs Docker 기반 배포 소요 시간 비교**
+
+| 항목 | Big Bang 배포 (기존) | Docker 기반 배포 (ECR + Compose) |
+| --- | --- | --- |
+| **프론트 전송 및 적용** | scp 전송 + Nginx 재시작 (3~5분) | `docker-compose pull` + `up -d` (30초~1분) |
+| **백엔드 교체 및 실행** | scp 전송 + PID kill + JAR 실행 (5~7분) | `docker-compose pull` + `up -d` (1분 내외) |
+| **AI 서버 재시작** | venv 설정 + 의존성 설치 + uvicorn 실행 (5분 이상) | `docker-compose pull` + `up -d` (30초~1분) |
+| **로그 확인 및 전체 확인** | 수동 로그 `tail`/`grep` (2~3분) | 컨테이너 상태 확인 (`docker ps`, logs) (1분 이내) |
+| **총 소요 시간** | 평균 20~30분 | 평균 2~5분 |
+
+> 특히 FastAPI 기반 AI 서버는 의존성 설치만 해도 수 분이 소요될 수 있으나, Docker 이미지 내에서 미리 설치되므로 매 배포 시마다 절감 효과가 크다.
+> 
+
+## **왜 실질적으로 빠른가?**
+
+- **Docker는 미리 빌드된 환경을 가져온다**
+    - 기존에는 서버마다 라이브러리 설치 및 설정을 반복
+    - Docker는 이미지 내에 이 모든 환경이 미리 설정되어 있어 `pull`과 `run`만으로 즉시 실행
+- **단일 파트만 빠르게 재배포 가능**
+    - 예를 들어 AI 서버만 수정했을 때 전체 재배포가 필요 없이 해당 컨테이너만 재실행
+
+---
+
+## 테스트
+
+> 예: git push → GitHub Actions에서 빌드 및 ECR push 완료
+> 
+> 
+> EC2에서 `docker-compose pull && docker-compose up -d`
+> 
+> → **1분 30초~2분 안에 전체 서비스 반영 완료**
+>
