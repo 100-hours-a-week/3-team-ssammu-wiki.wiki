@@ -209,4 +209,6 @@ services:
 > EC2에서 `docker-compose pull && docker-compose up -d`
 > 
 > → **1분 30초~2분 안에 전체 서비스 반영 완료**
->
+
+
+> 📌 본 페이지는 **2025년 4월 18일**에 마지막으로 업데이트되었습니다.
