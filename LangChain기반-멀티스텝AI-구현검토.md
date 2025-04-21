@@ -76,6 +76,7 @@ print(result)
   "자격증 개수": 1,
   "총 경력 기간": 27
 }
+```
 
 이력서 초안 작성
 
@@ -84,6 +85,7 @@ print(result)
 왜 LangChain이 필요하지 않은가?
 	1.	사용자 입력 정보가 정형적이고 단순함
 
+```python
 {
   "certification_count": 2,
   "project_count": 3,
@@ -93,6 +95,7 @@ print(result)
   "position": "백엔드",
   "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
 }
+```
 
 	•	대부분 숫자형 혹은 enum 형식이기 때문에 GPT의 창의적 추론이 필요 없음
 	•	조건문과 반복문만으로 .docx 문서 구조와 빈칸을 생성하기에 충분함
