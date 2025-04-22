@@ -207,8 +207,24 @@ POST /resume/draft
 
 ### 서비스 아키텍처 내 API 연동 구조
 
-<img width="960" alt="스크린샷 2025-04-21 오전 4 24 48" src="https://github.com/user-attachments/assets/df7bdca2-d56c-4f0d-a4cb-208536ac10b0" />
+```mermaid
+sequenceDiagram
+    participant User as 사용자 (브라우저)
+    participant FE as 프론트엔드
+    participant BE as 백엔드 서버
+    participant AI as AI 서버 (FastAPI)
+    participant LLM as vLLM 엔진 (LLM 모델)
 
+    User->>FE: 직무별 면접 질문에 대한 답변 입력
+    FE->>BE: POST /feedback/interview (사용자 답변)
+    FE->>BE: 질문 정보 DB 조회
+    BE->>AI: POST /generate-feedback (질문 + 사용자 답변)
+    AI->>LLM: Prompt 구성 후 추론 요청
+    LLM-->>AI: 피드백 결과 반환
+    AI-->>BE: 생성된 피드백 응답
+    BE-->>FE: 최종 피드백 결과 반환
+    FE-->>User: 피드백 표시
+```
 
 
 본 API는 AI 서버와 프론트엔드/백엔드 간 명확한 인터페이스를 제공하며, 서비스 각 구성 요소의 역할을 분리하여 유지보수성과 확장성을 높임.
