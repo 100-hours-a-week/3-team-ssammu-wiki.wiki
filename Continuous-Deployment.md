@@ -97,8 +97,96 @@ nohup uvicorn main:app --host 0.0.0.0 --port 8000 $LOG_DIR/ai.log
 echo ✅ 배포 완료
 
 ```
+# ⚠️ 롤백 전략 및 스크립트
+## ✅ 왜 롤백 파이프라인이 필요한가?
+
+- GitHub Actions 상에서 **빌드와 배포는 성공했더라도**, 실제 배포된 서비스에서 문제가 발생할 수 있음
+  - ex) 로그인 실패, AI 응답 오류, 환경변수 누락 등
+- GCS에 Git <strong>커밋 해시 기준으로 버전된 산출물</strong>을 업로드함으로써,
+  👉 서비스 장애 발생 시 특정 버전으로 빠르게 복원 가능
+
+> 즉, GitHub Actions에는 성공이라 표기되지만 사용자는 장애를 겪는 경우에도 빠르게 대응 가능하도록 하는 사후 복구 전략
 
 
+## GCS 버전 관리 전략
 
-> 📌 본 페이지는 **2025년 4월 18일**에 마지막으로 업데이트되었습니다.
+항목 | 저장 경로 예시 | 설명
+-- | -- | --
+Backend | gs://careerbee-deploy-artifacts/backend/app-<commit>.jar | 커밋 기준으로 JAR 버전 보관
+Frontend | gs://careerbee-deploy-artifacts/frontend/<commit>/ | 정적 리소스 전체 디렉토리 보관
+AI Server | gs://careerbee-deploy-artifacts/ai/ai-<commit>.zip | 압축된 소스 코드 및 venv 포함
+
+## 롤백 파이프라인 흐름도
+![CareerBee_RollBack drawio (1)](https://github.com/user-attachments/assets/51af9886-9329-460b-8443-a56b8792988c)
+
+
+- 서비스 배포 이후 장애 발생 시, 개발자는 GCS에 저장된 이전 커밋 기반의 빌드 산출물을 기준으로 빠르게 롤백을 진행한다
+
+1. Cloud Storage에서는 가장 최근 성공한 커밋 해시 기준으로 버전을 확인
+
+2. Compute Engine에 SSH 접속하여 `./rollback.sh <커밋해시>`를 실행
+
+> Self-Hosted Runner 환경 내 자동화된 GitHub Actions 기반 배포 시스템과 연계되어 있기 때문에, 롤백 이후에도 동일한 배포 플로우를 따라 자동화된 재배포가 가능
+
+## `rollback.sh`
+``` bash
+
+# 🔁 롤백 대상 커밋 해시 수동 지정
+COMMIT_HASH=$1
+
+if [ -z "$COMMIT_HASH" ]; then
+  echo "롤백할 커밋 해시를 인자로 입력하세요"
+  echo "예: ./rollback.sh 1a2b3c4d"
+  exit 1
+fi
+
+GCS_BUCKET_NAME=careerbee-deploy-artifacts
+RELEASE_DIR=~/release
+BACKEND_DIR=$RELEASE_DIR/backend
+FRONTEND_DIR=$RELEASE_DIR/frontend
+AI_DIR=$RELEASE_DIR/ai
+LOG_DIR=~/logs
+
+mkdir -p $BACKEND_DIR $FRONTEND_DIR $AI_DIR $LOG_DIR
+
+echo "🔄 GCS에서 커밋 $COMMIT_HASH 기준으로 빌드 파일 다운로드"
+
+echo "🔁 백엔드 JAR 다운로드..."
+gsutil cp gs://$GCS_BUCKET_NAME/backend/app-${COMMIT_HASH}.jar $BACKEND_DIR/app.jar
+
+echo "🔁 프론트엔드 정적 파일 다운로드..."
+gsutil -m cp -r gs://$GCS_BUCKET_NAME/frontend/${COMMIT_HASH}/* $FRONTEND_DIR/
+
+echo "🔁 AI 서버 압축 파일 다운로드 및 해제..."
+gsutil cp gs://$GCS_BUCKET_NAME/ai/ai-${COMMIT_HASH}.zip $AI_DIR/
+unzip -o $AI_DIR/ai-${COMMIT_HASH}.zip -d $AI_DIR/
+
+echo "🔁 백엔드 재시작"
+pkill -f 'app.jar' || echo "기존 백엔드 없음"
+nohup java -jar $BACKEND_DIR/app.jar > $LOG_DIR/backend_rollback.log 2>&1 &
+
+echo "🔁 프론트엔드 재배포"
+sudo cp -r $FRONTEND_DIR/* /var/www/html/
+
+echo "🔁 AI 서버 재시작"
+cd $AI_DIR
+source venv/bin/activate || python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install -r requirements.txt
+pkill -f 'uvicorn' || echo "기존 AI 없음"
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > $LOG_DIR/ai_rollback.log 2>&1 &
+
+echo "✅ 롤백 완료 - 커밋 $COMMIT_HASH"
+
+```
+
+## 📌 롤백 시나리오 요약
+상황 | 대응 전략
+-- | --
+배포 이후 로그인 오류 등 기능 장애 발생 | `./rollback.sh <문제 없는 커밋 해시>` 실행
+배포 직후 사이트 접속 안됨 | GCS에서 이전 버전 다운로드 → 서비스 교체
+FastAPI 오류 | AI 서버만 롤백 가능 (다른 서비스는 유지)
+
+
+<!-- notionvc: 30af3e61-6224-4d04-9d83-93fda06d4eea -->
+> 📌 본 페이지는 **2025년 4월 22일**에 마지막으로 업데이트되었습니다.
 
