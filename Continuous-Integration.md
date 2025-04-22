@@ -104,7 +104,17 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 1. **Build**: 종속성 설치, 빌드 (ex. `npm install`, `npm run build`)
 2. **Test**: 유닛 및 통합 테스트 수행 (ex. `npm run test`)
 3. **Lint** : 코드 스타일 점검 (ex. `eslint`)
-4. **Artifact Upload**: 빌드 결과물 GCS로 업로드
+4. **Artifact Upload**: 빌드 결과물 GCS로 업로드하여 버전 관리 및 롤백 대비
+
+### **📦 GCS 저장 경로 형식 (커밋 해시 기준 버전 관리)**
+
+| **서비스** | **저장 경로 예시** | **설명** |
+| --- | --- | --- |
+| **Backend** | gs://careerbee-deploy-artifacts/backend/app-<commit>.jar | 각 커밋마다 JAR 파일 저장 |
+| **Frontend** | gs://careerbee-deploy-artifacts/frontend/<commit>/ | 정적 리소스 디렉토리 전체 저장 |
+| **AI Server** | gs://careerbee-deploy-artifacts/ai/ai-<commit>.zip | 소스, 가상환경 포함 압축 파일 저장 |
+
+> artifact는 빌드된 실행 파일 또는 정적 파일을 의미하며, 커밋 해시를 기준으로 저장되어 **롤백 시 정확한 시점 복원이 가능**합니다.
 
 ---
 
@@ -150,7 +160,6 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 ---
 
 # 7. GitHub Actions 설정 파일 예시
-- 프론트엔드 기준
 ```yaml
 name: CI Pipeline
 
@@ -169,6 +178,7 @@ env:
   NODE_VERSION: '18'
   GCS_BUCKET: ${{ secrets.GCS_BUCKET_NAME }}
   GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+  COMMIT_HASH: ${{ github.sha }}
 
 jobs:
   ci:
@@ -196,27 +206,61 @@ jobs:
         run: echo "Skipping build and test for feature branch."
 
       # Full steps for dev/main
-      - name: Build project
+      - name: 🛠 Build project
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
         run: npm run build
 
-      - name: Run tests
+      - name: 🧪 Run tests
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
         run: npm test
 
-      - name: Run lint
+      - name: 🧹 Run lint
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
         run: npm run lint
 
-      # GCS Upload only for main
-      - name: Upload build artifact to GCS
+      # ===== 롤백 대응: main 브랜치에 한해 GCS 업로드 =====
+
+      - name: 📦 Package build artifact (Backend)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p packaged
+          zip -r packaged/app-${COMMIT_HASH:7}.zip dist/
+
+      - name: ☁️ Upload Backend artifact to GCS
         if: github.ref == 'refs/heads/main'
         uses: google-github-actions/upload-cloud-storage@v1
         with:
-          path: frontend/dist/
-          destination: ${{ env.GCS_BUCKET }}
+          path: packaged/app-${COMMIT_HASH:7}.zip
+          destination: ${{ env.GCS_BUCKET }}/backend/
           credentials: ${{ env.GCP_SA_KEY }}
 
+      - name: 📦 Package frontend static files
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p packaged/frontend-${COMMIT_HASH:7}
+          cp -r dist/* packaged/frontend-${COMMIT_HASH:7}/
+
+      - name: ☁️ Upload Frontend static files to GCS
+        if: github.ref == 'refs/heads/main'
+        uses: google-github-actions/upload-cloud-storage@v1
+        with:
+          path: packaged/frontend-${COMMIT_HASH:7}
+          destination: ${{ env.GCS_BUCKET }}/frontend/${{ env.COMMIT_HASH }}
+          credentials: ${{ env.GCP_SA_KEY }}
+
+      - name: 📦 Package AI server code (zip)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p packaged
+          zip -r packaged/ai-${COMMIT_HASH:7}.zip ai/ venv/ requirements.txt main.py
+
+      - name: ☁️ Upload AI server artifact to GCS
+        if: github.ref == 'refs/heads/main'
+        uses: google-github-actions/upload-cloud-storage@v1
+        with:
+          path: packaged/ai-${COMMIT_HASH:7}.zip
+          destination: ${{ env.GCS_BUCKET }}/ai/
+          credentials: ${{ env.GCP_SA_KEY }}
 ```
 
 ---
