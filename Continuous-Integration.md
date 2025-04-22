@@ -91,8 +91,8 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 
 | 브랜치 이름 | 용도 | 병합 방식 | 브랜치 생성 기준 | 파이프라인 설명 |
 | --- | --- | --- | --- | --- |
-| `main` | 운영 배포 브랜치 | PR + 리뷰 후 병합 | - | build → test → lint → artifact |
-| `dev` | 통합 테스트 브랜치 | PR + 리뷰 후 병합 | `main` | build → test → lint |
+| `main` | 운영 배포 브랜치 | Push, PR + 리뷰 후 병합 | - | build → test → lint → artifact |
+| `dev` | 통합 테스트 브랜치 | Push, PR + 리뷰 후 병합 | `main` | build → test → lint |
 | `feature/*` | 기능 개발 브랜치 | Push | `dev` | lint |
 
 ---
