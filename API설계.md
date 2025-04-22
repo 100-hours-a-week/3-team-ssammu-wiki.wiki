@@ -14,14 +14,23 @@
 ## API 상세 명세
 
 ### 1. CS 면접 피드백 API
-- **엔드포인트:** `/feedback/interview`
+- **엔드포인트:** `/generate-feedback`
 - **Method:** POST
+- **기능설명:** 사용자의 CS 면접 질문 답변에 대해 AI 모델이 피드백을 제공함. 
+
+### 파라미터 설명
+| 필드명   | 타입         | 필수 | 설명                                |
+|----------|--------------|------|-------------------------------------|
+| type     | VARCHAR(10)  | X   | 문제 유형 (BACKEND, FRONTEND, AI, DEVOPS) |
+| question | String       | O   | 직무별 면접 질문                   |
+| answer   | VARCHAR(500) | O   | 사용자 입력 답변                   |
 
 #### 요청 예시
 ```json
 {
+  "type": "BACKEND", 
   "question": "상태 관리 라이브러리에는 어떤 것들이 있고 각각의 특징은 무엇인가요?",
-  "user_answer": "사용자의 답변"
+  "user_answer": "Redux와 MobX가 있습니다."
 }
 ```
 
@@ -30,7 +39,7 @@
 ```json
 {
   "message": "feedback_success",
-  "data": "모델이 생성한 피드백 내용"
+  "data": "답변이 너무 단편적입니다. 상태 관리 라이브러리의 특징(예: 불변성, 옵저버 패턴, 단방향 데이터 흐름 등)을 설명하고, 각각의 장단점을 간단히 비교해주는 것이 좋습니다."
 }
 ```
 - 입력 오류 (400)
@@ -49,21 +58,7 @@
 ```
 #### 호출 예시 
 ```http
-POST /feedback/interview
-```
-요청 본문:
-```json
-{
-  "question": "상태 관리 라이브러리의 특징은 무엇인가요",
-  "user_answer": "Redux와 MobX가 있습니다."
-}
-```
-응답:
-```json
-{
-  "message": "feedback_success",
-  "data": "Redux는... MobX는..."
-}
+POST /generate-feedback
 ```
 
 ---
@@ -71,14 +66,18 @@ POST /feedback/interview
 ### 2. 이력서 정보 추출 API
 - **엔드포인트:** `/resume/extract`
 - **Method:** POST
+- **기능 설명:** 사용자가 업로드한 이력서(PDF)에서 주요 정보를 추출한다.
 
 #### 요청 예시
 ```json
 {
-"id": 1,
 "file_url": "https://your-s3-bucket.s3.amazonaws.com/yourfile.pdf"
 }
 ```
+
+| 필드명  | 타입         | 필수 | 설명                            |
+|---------|--------------|------|---------------------------------|
+| file_url | VARCHAR(512) | O   | GCS에 업로드된 PDF 이력서의 URL |
 
 #### 응답 예시
 - 성공 (200)
@@ -90,7 +89,7 @@ POST /feedback/interview
 	"project_count": 3,
 	"major_type": "컴퓨터공학",
 	"company_type": "스타트업",
-	"work_period": "2년 6개월",
+	"work_period": 12,
 	"position": "백엔드 개발자",
 	"extra_info": "FastAPI, PostgreSQL, Docker 등 웹 백엔드 개발 경험"
 	}
@@ -113,22 +112,6 @@ POST /feedback/interview
 }
 ```
 
-#### 호출 예시
-```http
-POST /resume/extract
-```
-요청: multipart/form-data (PDF 파일)
-응답:
-```json
-{
-  "message": "extraction_success",
-  "data": {
-    "name": "홍길동",
-    "email": "hong@example.com",
-    "skills": ["Python", "FastAPI", "Machine Learning"]
-  }
-}
-```
 <img width="1443" alt="image" src="https://github.com/user-attachments/assets/8cb61f21-4060-4cd0-843b-2292b0a26683" />
 
 ---
@@ -136,6 +119,7 @@ POST /resume/extract
 ### 3. 이력서 초안 작성 API
 - **엔드포인트:** `/resume/draft`
 - **Method:** POST
+- **기능 설명:** 사용자 정보를 받아서 이력서 초안(docx)을 작성해줌. 
 
 #### 요청 예시
 ```json
@@ -144,11 +128,21 @@ POST /resume/extract
   "project_count": 3,
   "major_type": "MAJOR",
   "company_type": "MID_SIZED",
-  "work_period": "12",
+  "work_period": 12, 
   "Position": "백엔드",
-  "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+  "additional_experience": "AWS, Docker, Kubernetes 경험이 있습니다."
 }
 ```
+| 필드명                | 타입      | 필수 | 설명                                           |
+|------------------------|-----------|------|------------------------------------------------|
+| certification_count    | INT       | O   | 자격증 개수                                    |
+| project_count          | INT       | O   | 프로젝트 개수                                  |
+| major_type             | VARCHAR   | O   | 비/전공자 유무 (MAJOR / NON_MAJOR)             |
+| company_type           | VARCHAR   | X   | 기업 구분 (ENTERPRISE, MID_SIZED, SME, STARTUP) |
+| work_period            | INT       | X   | 근무 기간 (개월 단위)                           |
+| position               | VARCHAR   | X   | 직무                                            |
+| additional_experiences | VARCHAR   | X   | 기타 어필 사항                                  |
+
 
 #### 응답 예시
 - 성공 (200)
@@ -193,12 +187,14 @@ POST /resume/draft
   "project_count": 3,
   "major_type": "MAJOR",
   "company_type": "MID_SIZED",
-  "work_period": "12",
+  "work_period": 12,
   "Position": "백엔드",
-  "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+  "additional_experiences": "AWS, Docker, Kubernetes 경험이 있습니다."
 }
 ```
-응답:
+#### 응답 예시
+- 성공 (200)
+
 ```json
 {
   "message": "resume_draft_success",
@@ -209,6 +205,27 @@ POST /resume/draft
 }
 ```
 
+- 입력 오류 (400)
+```json
+{
+  "message": "invalid_request",
+  "data": {
+    "error": "missing_required_fields",
+    "details": "certification_count, project_count 필드가 누락되었습니다."
+  }
+}
+```
+
+- 서버 오류(500)
+```json
+{
+  "message": "internal_server_error",
+  "data": {
+    "error": "unexpected_exception",
+    "details": "An unexpected error occurred while generating the resume draft."
+  }
+}
+```
 ---
 
 ### 서비스 아키텍처 내 API 연동 구조
