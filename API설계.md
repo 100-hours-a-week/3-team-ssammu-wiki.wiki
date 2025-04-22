@@ -1,5 +1,5 @@
 # AI API 설계 문서
-
+[Google Sheet](https://docs.google.com/spreadsheets/d/12BiYNxOtyii34lp7HksIZql1dtmLOMj_MyaASQTjXZo/edit?usp=sharing)
 
 ## API 엔드포인트 목록
 
