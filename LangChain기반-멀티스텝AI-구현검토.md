@@ -110,7 +110,74 @@ print(result)
 - 조건문과 반복문으로 입력 개수에 따라 자동 생성 가능
 - LLM 호출 없이도 실시간 반응성과 정확도 확보 가능
 
+### 실제 구현한 코드
+```python
 
+# 간단한 사용자 입력값
+user_input = {
+    "certification_count": 2,
+    "project_count": 3,
+    "major_type": "MAJOR",           # 전공 여부
+    "company_type": "MID_SIZED",     # 회사 규모
+    "work_period": "12",             # 경력 개월 수
+    "position": "백엔드",
+    "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+}
+
+def create_prompt_resume(data):
+    doc = Document()
+    doc.add_heading("이력서 초안 (자동 생성 템플릿)", level=0)
+
+    # 기본 정보
+    doc.add_heading("기본 정보", level=1)
+    doc.add_paragraph("이름: ____________________")
+    doc.add_paragraph("이메일: ____________________")
+    doc.add_paragraph("전화번호: ____________________")
+    doc.add_paragraph(f"지원 포지션: {data['position']}")
+    doc.add_paragraph(f"전공 여부: {'전공자' if data['major_type'] == 'MAJOR' else '비전공자'}")
+    doc.add_paragraph(f"회사 유형: {data['company_type']}")
+    doc.add_paragraph(f"총 경력 기간: {int(data['work_period']) // 12}년 {int(data['work_period']) % 12}개월")
+    doc.add_paragraph(f"기타 기술 및 경험: {data['extra_info']}")
+
+    # 경력 섹션
+    if int(data["work_period"]) > 0:
+        doc.add_heading("경력 사항", level=1)
+        year = int(data["work_period"]) // 12
+        for i in range(max(year, 1)):
+            doc.add_paragraph(f"[경력 {i+1}]")
+            doc.add_paragraph("회사명: ____________________")
+            doc.add_paragraph("직무명: ____________________")
+            doc.add_paragraph("근무기간: ________ ~ ________")
+            doc.add_paragraph("담당 업무 요약:")
+            doc.add_paragraph("• ____________________")
+            doc.add_paragraph("• ____________________")
+            doc.add_paragraph("")
+
+    # 프로젝트 섹션
+    doc.add_heading("프로젝트 경험", level=1)
+    for i in range(data["project_count"]):
+        doc.add_paragraph(f"[프로젝트 {i+1}]")
+        doc.add_paragraph("제목: ____________________")
+        doc.add_paragraph("기간: ________ ~ ________")
+        doc.add_paragraph("프로젝트 요약:")
+        doc.add_paragraph("• ____________________")
+        doc.add_paragraph("맡은 역할:")
+        doc.add_paragraph("• ____________________")
+        doc.add_paragraph("성과:")
+        doc.add_paragraph("• ____________________")
+        doc.add_paragraph("")
+
+    # 자격증 섹션
+    doc.add_heading("자격증", level=1)
+    for i in range(data["certification_count"]):
+        doc.add_paragraph(f"- 자격증 {i+1}: ____________________")
+
+    # 저장
+    filename = f"resume_prompt_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx"
+    doc.save(filename)
+    return filename
+```
+<img width="614" alt="스크린샷 2025-04-22 오후 1 25 05" src="https://github.com/user-attachments/assets/93dd1fe2-e8a3-4535-8bc4-ee1010e8435f" />
 
 향후 확장 가능성
 - 현재는 단순 템플릿 자동 완성이지만, 추후 다음과 같은 LangChain 기반 확장 가능:
