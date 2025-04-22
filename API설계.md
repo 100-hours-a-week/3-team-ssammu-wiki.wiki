@@ -25,6 +25,11 @@
 | question | String       | O   | 직무별 면접 질문                   |
 | answer   | VARCHAR(500) | O   | 사용자 입력 답변                   |
 
+#### 호출 예시 
+```http
+POST /generate-feedback
+```
+
 #### 요청 예시
 ```json
 {
@@ -56,10 +61,7 @@
   "data": null
 }
 ```
-#### 호출 예시 
-```http
-POST /generate-feedback
-```
+
 
 ---
 
@@ -67,6 +69,11 @@ POST /generate-feedback
 - **엔드포인트:** `/resume/extract`
 - **Method:** POST
 - **기능 설명:** 사용자가 업로드한 이력서(PDF)에서 주요 정보를 추출한다.
+
+#### 호출 예시
+```http
+POST /resume/extract
+```
 
 #### 요청 예시
 ```json
@@ -120,6 +127,11 @@ POST /generate-feedback
 - **엔드포인트:** `/resume/draft`
 - **Method:** POST
 - **기능 설명:** 사용자 정보를 받아서 이력서 초안(docx)을 작성해줌. 
+
+#### 호출 예시
+```http
+POST /resume/draft
+```
 
 #### 요청 예시
 ```json
@@ -176,56 +188,6 @@ POST /generate-feedback
 }
 ```
 
-#### 호출 예시
-```http
-POST /resume/draft
-```
-요청 본문:
-```json
-{
-  "certification_count": 2,
-  "project_count": 3,
-  "major_type": "MAJOR",
-  "company_type": "MID_SIZED",
-  "work_period": 12,
-  "Position": "백엔드",
-  "additional_experiences": "AWS, Docker, Kubernetes 경험이 있습니다."
-}
-```
-#### 응답 예시
-- 성공 (200)
-
-```json
-{
-  "message": "resume_draft_success",
-  "data": {
-    "file_url": "https://example.com/uploaded/resume_draft.docx",
-    "file_name": "resume_draft.docx"
-  }
-}
-```
-
-- 입력 오류 (400)
-```json
-{
-  "message": "invalid_request",
-  "data": {
-    "error": "missing_required_fields",
-    "details": "certification_count, project_count 필드가 누락되었습니다."
-  }
-}
-```
-
-- 서버 오류(500)
-```json
-{
-  "message": "internal_server_error",
-  "data": {
-    "error": "unexpected_exception",
-    "details": "An unexpected error occurred while generating the resume draft."
-  }
-}
-```
 ---
 
 ### 서비스 아키텍처 내 API 연동 구조
