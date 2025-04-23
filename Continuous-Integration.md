@@ -192,7 +192,6 @@ on:
     branches:
       - 'main'
       - 'dev'
-      - 'hotfix/**'
 
 # 📌 2. 공통 환경 변수
 env:
