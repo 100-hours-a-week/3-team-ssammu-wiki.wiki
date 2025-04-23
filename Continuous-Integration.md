@@ -94,17 +94,20 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 | `main` | 운영 배포 브랜치 | Push, PR + 리뷰 후 병합 | - | build → test → lint → artifact |
 | `dev` | 통합 테스트 브랜치 | Push, PR + 리뷰 후 병합 | `main` | build → test → lint |
 | `feature/*` | 기능 개발 브랜치 | Push | `dev` | lint |
+| `hotfix/*` | 운영 중 긴급 수정 | Push | `main` | build → test → lint |
 
 ---
 
-# 5. 파이프라인 정의
+# 5. CI 파이프라인 정의
 
-### 🪜 단계 정의
+### 🪜단계 정의
+
+초기 설계는 아래와 같이 나눠보면 좋아요:
 
 1. **Build**: 종속성 설치, 빌드 (ex. `npm install`, `npm run build`)
 2. **Test**: 유닛 및 통합 테스트 수행 (ex. `npm run test`)
 3. **Lint** : 코드 스타일 점검 (ex. `eslint`)
-4. **Artifact Upload**: 빌드 결과물 GCS로 업로드하여 버전 관리 및 롤백 대비
+4. **Artifact Upload**: 빌드 결과물을 GCS에 업로드하여 버전 관리 및 롤백 대비
 
 ### **📦 GCS 저장 경로 형식 (커밋 해시 기준 버전 관리)**
 
@@ -115,6 +118,7 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 | **AI Server** | gs://careerbee-deploy-artifacts/ai/ai-<commit>.zip | 소스, 가상환경 포함 압축 파일 저장 |
 
 > artifact는 빌드된 실행 파일 또는 정적 파일을 의미하며, 커밋 해시를 기준으로 저장되어 **롤백 시 정확한 시점 복원이 가능**합니다.
+> 
 
 ---
 
@@ -151,8 +155,20 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 
 ---
 
+### 🔴 `**hotfix/*` 브랜치 파이프라인**
+
+| **항목** | **내용** |
+| --- | --- |
+| **Trigger** | `push` |
+| **주요 단계** | `checkout → install → build → test → lint` |
+| **배포 여부** | ❌ **없음 (main 병합 시 자동 배포 진행)** |
+| **기능** | 긴급 수정 사항에 대해 main 수준의 품질 체크 및 빠른 배포 지원 |
+
+---
+
 # **6. 파이프라인 다이어그램**
-![SSMU-CI](https://github.com/user-attachments/assets/ecdc4b1e-097a-43e0-9008-f0106ae702d1)
+<img width="670" alt="스크린샷 2025-04-23 11 37 14" src="https://github.com/user-attachments/assets/6e12a2e6-3026-4f33-a478-2a7265e8be9d" />
+
 - 모든 브랜치는 Push 또는 PR 시 GitHub Actions CI가 자동 실행됩니다.
 - feature 브랜치는 Lint만 수행하며, dev/main에서는 Build, Test, Lint가 실행됩니다.
 - main 브랜치에서는 빌드 산출물이 GCS에 업로드되어 CD 파이프라인과 연계됩니다.
@@ -160,87 +176,113 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 ---
 
 # 7. GitHub Actions 설정 파일 예시
+
 ```yaml
 name: CI Pipeline
 
+# 📌 1. 어떤 이벤트에서 실행할지 설정
 on:
   push:
     branches:
-      - 'main'
-      - 'dev'
-      - 'feature/**'
+      - 'main'       # 운영 브랜치
+      - 'dev'        # 통합 테스트 브랜치
+      - 'feature/**' # 기능 개발 브랜치
+      - 'hotfix/**'  # 긴급 수정 브랜치
   pull_request:
     branches:
       - 'main'
       - 'dev'
+      - 'hotfix/**'
 
+# 📌 2. 공통 환경 변수
 env:
   NODE_VERSION: '18'
-  GCS_BUCKET: ${{ secrets.GCS_BUCKET_NAME }}
-  GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-  COMMIT_HASH: ${{ github.sha }}
+  GCS_BUCKET: ${{ secrets.GCS_BUCKET_NAME }}     # GCS 버킷 이름 (Secrets에 저장 필요)
+  GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}          # GCP 서비스 계정 키 (JSON)
+  COMMIT_HASH: ${{ github.sha }}                 # 현재 커밋 해시 (배포 시 버전 추적용)
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest  # GitHub에서 제공하는 리눅스 환경 사용
 
     steps:
-      - name: Checkout code
+      # 📦 코드 체크아웃
+      - name: 📦 Checkout code
         uses: actions/checkout@v3
 
-      - name: Setup Node.js
+      # ⚙️ Node.js 설치
+      - name: ⚙️ Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Install dependencies
+      # 📥 Node 패키지 설치
+      - name: 📥 Install dependencies
         run: npm ci
 
-      # Lint only for feature/*
-      - name: Run lint (feature only)
+      # ✅ [feature 브랜치 전용] Lint만 수행
+      - name: 🧹 Lint (feature only)
         if: startsWith(github.ref, 'refs/heads/feature/')
         run: npm run lint
 
-      - name: Skip build/test (feature only)
+      # ⏩ feature 브랜치에서는 빌드/테스트 생략
+      - name: ⏩ Skip build/test (feature only)
         if: startsWith(github.ref, 'refs/heads/feature/')
-        run: echo "Skipping build and test for feature branch."
+        run: echo "Skip build/test for feature/*"
 
-      # Full steps for dev/main
+      # ✅ [main/dev/hotfix] 공통 빌드 및 테스트
+
+      # 🛠 프로젝트 빌드
       - name: 🛠 Build project
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
         run: npm run build
 
-      - name: 🧪 Run tests
+      # 🧪 백엔드 테스트
+      - name: 🧪 Run Backend tests
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
-        run: npm test
+        run: npm run test:backend
 
-      - name: 🧹 Run lint
+      # 🧪 프론트엔드 테스트
+      - name: 🧪 Run Frontend tests
+        if: "!startsWith(github.ref, 'refs/heads/feature/')"
+        run: npm run test:frontend
+
+      # 🧪 AI 서버 테스트 (Python)
+      - name: 🧪 Run AI tests
+        if: "!startsWith(github.ref, 'refs/heads/feature/')"
+        run: |
+          cd ai
+          python -m venv venv
+          source venv/bin/activate
+          pip install -r requirements.txt
+          pytest
+
+      # 🧹 린트 실행 (공통)
+      - name: 🧹 Lint
         if: "!startsWith(github.ref, 'refs/heads/feature/')"
         run: npm run lint
 
-      # ===== 롤백 대응: main 브랜치에 한해 GCS 업로드 =====
+      # ☁️ 배포 단계 (main 브랜치 한정)
 
-      - name: 📦 Package build artifact (Backend)
+      - name: 📦 Package backend
         if: github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p packaged
-          zip -r packaged/app-${COMMIT_HASH:7}.zip dist/
+        run: zip -r app-${COMMIT_HASH:7}.zip dist/
 
-      - name: ☁️ Upload Backend artifact to GCS
+      - name: ☁️ Upload backend to GCS
         if: github.ref == 'refs/heads/main'
         uses: google-github-actions/upload-cloud-storage@v1
         with:
-          path: packaged/app-${COMMIT_HASH:7}.zip
+          path: app-${COMMIT_HASH:7}.zip
           destination: ${{ env.GCS_BUCKET }}/backend/
           credentials: ${{ env.GCP_SA_KEY }}
 
-      - name: 📦 Package frontend static files
+      - name: 📦 Package frontend
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p packaged/frontend-${COMMIT_HASH:7}
           cp -r dist/* packaged/frontend-${COMMIT_HASH:7}/
 
-      - name: ☁️ Upload Frontend static files to GCS
+      - name: ☁️ Upload frontend to GCS
         if: github.ref == 'refs/heads/main'
         uses: google-github-actions/upload-cloud-storage@v1
         with:
@@ -248,20 +290,60 @@ jobs:
           destination: ${{ env.GCS_BUCKET }}/frontend/${{ env.COMMIT_HASH }}
           credentials: ${{ env.GCP_SA_KEY }}
 
-      - name: 📦 Package AI server code (zip)
+      - name: 📦 Package AI
         if: github.ref == 'refs/heads/main'
-        run: |
-          mkdir -p packaged
-          zip -r packaged/ai-${COMMIT_HASH:7}.zip ai/ venv/ requirements.txt main.py
+        run: zip -r ai-${COMMIT_HASH:7}.zip ai/ venv/ requirements.txt main.py
 
-      - name: ☁️ Upload AI server artifact to GCS
+      - name: ☁️ Upload AI to GCS
         if: github.ref == 'refs/heads/main'
         uses: google-github-actions/upload-cloud-storage@v1
         with:
-          path: packaged/ai-${COMMIT_HASH:7}.zip
+          path: ai-${COMMIT_HASH:7}.zip
           destination: ${{ env.GCS_BUCKET }}/ai/
           credentials: ${{ env.GCP_SA_KEY }}
 ```
+
+---
+
+### **📁 프로젝트 디렉토리 구조 및 구성 파일 정리**
+
+```jsx
+📦 root/
+├── backend/                    # 백엔드 애플리케이션 소스
+│   ├── dist/                  # 빌드 산출물 (ex. app-<commit>.zip)
+│   └── tests/                 # 백엔드 유닛/통합 테스트 코드
+│
+├── frontend/                  # 프론트엔드 애플리케이션 소스
+│   ├── dist/                  # 정적 파일 빌드 산출물 (GCS에 업로드됨)
+│   └── __tests__/             # 프론트엔드 컴포넌트 테스트 코드
+│
+├── ai/                        # AI 서버 관련 소스
+│   ├── main.py               # AI 서버 진입점
+│   ├── requirements.txt      # Python 종속성 명세
+│   ├── venv/                 # Python 가상환경 (CI에서 생성)
+│   └── tests/                # pytest 기반 테스트 코드
+│
+├── package.json               # 공통 빌드 및 테스트 스크립트 정의
+├── .eslintrc.json             # 린트 규칙 설정
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml            # GitHub Actions CI 파이프라인 설정 파일
+```
+
+---
+
+### **🧾 주요 파일 및 폴더 설명**
+
+| **경로** | **항목** | **설명** |
+| --- | --- | --- |
+| /.github/workflows/ci.yml | GitHub Actions 설정 파일 | 브랜치별 CI 실행 정의 (build/test/lint/deploy) |
+| /package.json | 빌드/테스트 스크립트 | test:backend, test:frontend, lint 등 명령어 정의 |
+| /backend/dist/ | 빌드 산출물 | 압축 후 GCS에 업로드됨 |
+| /frontend/dist/ | 정적 파일 빌드 결과 | GCS에 전체 폴더 업로드 |
+| /ai/ | AI 서버 | 실행 파일(main.py), 가상환경(venv), 테스트 코드 포함 |
+| /ai/tests/ | pytest 테스트 | pytest가 인식하는 Python 테스트 파일들 |
+| /.eslintrc.json | 린트 설정 | ESLint 규칙 정의 |
 
 ---
 
