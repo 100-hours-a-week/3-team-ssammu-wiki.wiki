@@ -130,10 +130,8 @@
 
 | 전략 | 장점 | 단점 | 우리 서비스와의 적합성 |
 | --- | --- | --- | --- |
-| **Rolling Update** | 점진적 업데이트 - 다운타임 최소화 - 자원 효율적 | 중간 단계에서 오류 발생 시 롤백 어려움  | - 빠르게 성장하며 기능이 자주 추가되는 우리 서비스 개발 흐름에 적합
-- 실험적 기능 추가 시 유연하게 대응 가능 |
-| **Blue-Green Deployment** | 완전한 이전 버전 보존 - 배포 실패 시 손쉬운 롤백 가능 | 자원 두 배 사용 | - 리소스 제약이 있는 현재 구조에서는 다소 부담
-- EC2, GCE 기반 배포 구조와 잘 맞지 않음 |
+| **Rolling Update** | 점진적 업데이트 - 다운타임 최소화 - 자원 효율적 | 중간 단계에서 오류 발생 시 롤백 어려움  | - 빠르게 성장하며 기능이 자주 추가되는 우리 서비스 개발 흐름에 적합<br> - 실험적 기능 추가 시 유연하게 대응 가능 |
+| **Blue-Green Deployment** | 완전한 이전 버전 보존 - 배포 실패 시 손쉬운 롤백 가능 | 자원 두 배 사용 | - 리소스 제약이 있는 현재 구조에서는 다소 부담<br> - EC2, GCE 기반 배포 구조와 잘 맞지 않음 |
 
 🔹 따라서 **Rolling Update** 전략을 우선 적용하고, 최종적으로 Kubernetes 환경으로 전환 시 Helm 또는 ArgoCD 기능을 통한 Blue-Green 전략은 후일 부가적으로 고려한다.
 
@@ -173,39 +171,38 @@ docker run -d --name careerbee-be -p 8080:8080 careerbee-be:rollback
 | 포트 설정 | FE: `80`/`443`, BE: `8080`, AI: `8000` |
 | 환경변수 관리 | `.env` 파일 또는 `docker-compose.yml` 내 `environment:` 블록 활용 |
 | 로그 저장 | `volumes:`로 인스턴스 로컬에 로그 파일 마운트 |
-| Docker 네트워크 구성 | AWS: `bridge` 기반 커스텀 네트워크(`app-net`) 구성
-GCP: FastAPI ↔ ChromaDB 간 `ai-net` 사용자 정의 네트워크 지정 → 내부 DNS로 서비스명 기반 통신 가능 |
+| Docker 네트워크 구성 | AWS: `bridge` 기반 커스텀 네트워크(`app-net`) 구성<br> GCP: FastAPI ↔ ChromaDB 간 `ai-net` 사용자 정의 네트워크 지정 → 내부 DNS로 서비스명 기반 통신 가능 |
 
 ## **🧾 Docker Compose 파일 예시**
 
 - AWS - `docker-compose.yml`
 
-```yaml
-version: '3.8'
-services:
-  frontend:
-    image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-fe:prod-1.0.0
-    ports:
-      - "80:80"
-    restart: always
-    networks:
-      - app-net
+  ```yaml
+  version: '3.8'
+  services:
+    frontend:
+      image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-fe:prod-1.0.0
+      ports:
+        - "80:80"
+      restart: always
+      networks:
+        - app-net
 
-  backend:
-    image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-be:prod-1.0.0
-    ports:
-      - "8080:8080"
-    restart: always
-    environment:
-      - SPRING_PROFILES_ACTIVE=prod
-      - DB_HOST=rds.careerbee.ap-northeast-2.rds.amazonaws.com
-    networks:
-      - app-net
+    backend:
+      image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-be:prod-1.0.0
+      ports:
+        - "8080:8080"
+      restart: always
+      environment:
+        - SPRING_PROFILES_ACTIVE=prod
+        - DB_HOST=rds.careerbee.ap-northeast-2.rds.amazonaws.com
+      networks:
+        - app-net
 
-networks:
-  app-net:
-    driver: bridge
-```
+  networks:
+    app-net:
+      driver: bridge
+  ```
 
 - GCP - `docker-compose.yml`
     
