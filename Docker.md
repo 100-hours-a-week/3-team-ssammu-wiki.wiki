@@ -13,6 +13,7 @@
     - 프론트/백엔드 서버가 각각 Docker 컨테이너로 구동되는 인스턴스
     - `t3.medium`2대 사용(Auto-Scaling Group)
     - `docker-compose`명령어를 이용해 서버를 가동
+    - FE는 Nginx 컨테이너와 함께 구동되며, 정적 파일을 서비스하는 역할 수행
     - **Docker 네트워크 구성**: `bridge` 기반 커스텀 네트워크 `app-net` 사용하여 FE/BE 간 내부 통신 가능
 - **EC2 (OpenVPN)**
     - OpenVPN AMI로 생성한 인스턴스
@@ -188,6 +189,17 @@ docker run -d --name careerbee-be -p 8080:8080 careerbee-be:rollback
   ```yaml
   version: '3.8'
   services:
+    nginx:
+      image: nginx:alpine
+      ports:
+        - "80:80"
+      volumes:
+        - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+        - ./frontend/dist:/usr/share/nginx/html:ro
+      depends_on:
+        - frontend
+      networks:
+        - app-net
     frontend:
       image: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-fe:prod-1.0.0
       ports:
