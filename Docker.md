@@ -401,7 +401,7 @@ jobs:
 | **GCP GCE Standard (AI 서버)** | 약 $30~40 | `e2-medium` 기준, Chroma + FastAPI 컨테이너 운영 |
 | **GCP GPU 인스턴스** | 약 $167 | `g2-standard-8`(vCPUs: 8, RAM: 32 GiB, GPUs: 1) 기준, 모델 추론 서버 |
 
-> 💡 예상 총합 (월): 약 $250 수준(GPU 서버 주 45시간 운영)
+> 💡 예상 총합 (월): 약 $250 수준(주 45시간 운영 기준)
 
 ---
 
