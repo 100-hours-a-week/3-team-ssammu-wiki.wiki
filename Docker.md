@@ -11,12 +11,18 @@
     - SUBNET-SSMU-DEV-PUBLIC-CZONE: `192.168.110.0/24`
 - **EC2 (FE + BE)**
     - 프론트/백엔드 서버가 각각 Docker 컨테이너로 구동되는 인스턴스
+    - `t3.medium`2대 사용(Auto-Scaling Group)
     - `docker-compose`명령어를 이용해 서버를 가동
     - **Docker 네트워크 구성**: `bridge` 기반 커스텀 네트워크 `app-net` 사용하여 FE/BE 간 내부 통신 가능
 - **EC2 (OpenVPN)**
     - OpenVPN AMI로 생성한 인스턴스
+    - `t3.micro` 사용
     - 고정 퍼블릭 IP가 할당되어 있으며, 보안 접속용 VPN 게이트웨이 역할
     - 개발자는 이 인스턴스를 통해 프라이빗 인스턴스에 접근
+- **RDS (MySQL)**
+    - 백엔드 서버에서 사용하는 관계형 데이터베이스 서비스
+    - `db.t3.micro` 사용
+    - 컨테이너 외부에 위치하여 데이터 보존성과 안정성 확보
 - **Route53**
     - 도메인 관리 섯비스
     - 사용자 요청을 ALB를 통해 EC2 인스턴스로 전달(도메인과 연결됨)
@@ -35,9 +41,11 @@
     - CIDR: `10.0.10.0/24`
 - **GCP Compute Engine – AI 서버 (Standard VM)**
     - Chroma DB/FastAPI 서버가 각각 Docker 컨테이너로 구동되는 인스턴스
+    - `e2-medium` 사용
     - **Docker 네트워크 구성**: 사용자 정의 네트워크 `ai-net`을 활용하여 FastAPI ↔ ChromaDB 간 통신 구현
 - **GCP Compute Engine – GPU 서버 (AI 모델 전용)**
     - AI 모델 (LLM 기반 추론 서버)을 구동하는 인스턴스
+    - `g2-standard-8` 사용
 
 ---
 
@@ -396,12 +404,13 @@ jobs:
 | **EC2 t3.medium (FE/BE) X 2** | 약 $30~35 | 서울 리전 기준, 온디맨드 요금 + EBS 포함 |
 | **EC2 t3.micro (VPN)** | 약 $5 | 개발자 전용 VPN 서버, 트래픽 낮음 |
 | **ECR 스토리지** | 약 $3 | 이미지 저장량에 따라 달라짐 (GB당 요금 적용) |
+| **RDS (MySQL)** | 약 $64 | `db.t3.micro` 기준, Multi-AZ & RDS Proxy 포함 |
 | **S3 (정적 리소스 저장)** | 약 $1~3 | 저장 및 트래픽 양에 따라 유동적 |
 | **Route53 도메인 + 호스팅 존** | 약 $2 | 1 도메인 기준 |
 | **GCP GCE Standard (AI 서버)** | 약 $30~40 | `e2-medium` 기준, Chroma + FastAPI 컨테이너 운영 |
 | **GCP GPU 인스턴스** | 약 $167 | `g2-standard-8`(vCPUs: 8, RAM: 32 GiB, GPUs: 1) 기준, 모델 추론 서버 |
 
-> 💡 예상 총합 (월): 약 $250 수준(주 45시간 운영 기준)
+> 💡 예상 총합 (월): 약 $310 수준(주 45시간 운영 기준)
 
 ---
 
