@@ -30,4 +30,4 @@
 - **Frontend**: React v18
 - **Backend**: -
 - **DB**: -
-- **Deployment**: - AWS, GCP
+- **Deployment**: - AWS, GCP, Docker, GitHub Actions
