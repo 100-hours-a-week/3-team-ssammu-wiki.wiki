@@ -17,22 +17,22 @@
 
 ## 🧱 단계별 설계 문서
 
-### ✅ [Big Bang 수동 배포 설계](./Big-Bang)
+### 💥 [Big Bang 수동 배포 설계](./Big-Bang)
 - GCP VM 수동 배포 구성 (FE/BE/AI 통합)
 - Nginx 설치, 도메인 연결, Cloud DNS 구성
 - deploy.sh, rollback.sh 스크립트 기반 수작업 운영
 
-### ✅ [CI 파이프라인 구축](./Continuous-Integration)
+### 👷🏻‍♂️ [CI 파이프라인 구축](./Continuous-Integration)
 - GitHub Actions 기반 자동화된 Lint/Build/Test 파이프라인 구성
 - 브랜치 전략에 따른 조건부 실행
 - GCS에 아티팩트 업로드 → CD와 연동
 
-### ✅ [CD 파이프라인 구축](./Continuous-Deployment)
+### 🌏 [CD 파이프라인 구축](./Continuous-Deployment)
 - GCE 내부 Self-Hosted Runner 설치
 - deploy.sh로 GCS에서 자동 다운로드 후 실행
 - 운영환경 기준 자동화된 서비스 교체 및 재시작
 
-### ✅ [Docker 컨테이너 기반 환경 설계](./Docker)
+### 🐳 [Docker 컨테이너 기반 환경 설계](./Docker)
 - AWS(프론트/백엔드), GCP(ChromaDB + FastAPI)로 서비스 분산 → Docker Compose 및 네트워크 정의 기반의 환경 일관성 확보
 - GitHub Actions + ECR로 CI/CD 자동화 → 태그 전략 기반 이미지 관리 및 Slack 연동
 - `docker-compose pull → up -d`를 중심으로 무중단 배포 + 태그 기반 수동 롤백 스크립트 제공
