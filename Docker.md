@@ -1,9 +1,81 @@
 # 4단계 - Docker 컨테이너화 배포
 
 # 📐 컨테이너 구조 다이어그램
-![CareerBee_Docker drawio](https://github.com/user-attachments/assets/72cecd3c-d4ee-44d5-bd77-4d1f4c5656f3)
+![CareerBee_Docker drawio](https://github.com/user-attachments/assets/d1d7d425-21e5-453f-82ad-b7d443c8dfd6)
 
+<h3>🧱 주요 구성 요소(AWS)</h3>
+<ul>
+<li><strong>VPC (SSMU-DEV)</strong>
+<ul>
+<li>CIDR: <code>192.168.0.0/16</code></li>
+</ul>
+</li>
+<li><strong>Public Subnet</strong>
+<ul>
+<li>리전: <code>ap-northeast-2</code>, 가용 영역: <code>ap-northeast-2a</code>, <code>ap-northeast-2c</code></li>
+<li>SUBNET-SSMU-DEV-PUBLIC-AZONE: <code>192.168.10.0/24</code></li>
+<li>SUBNET-SSMU-DEV-PUBLIC-CZONE: <code>192.168.110.0/24</code></li>
+</ul>
+</li>
+<li><strong>EC2 (FE + BE)</strong>
+<ul>
+<li>프론트/백엔드 서버가 각각 Docker 컨테이너로 구동되는 인스턴스</li>
+<li><code>docker-compose</code>명령어를 이용해 서버를 가동</li>
+</ul>
+</li>
+<li><strong>EC2 (OpenVPN)</strong>
+<ul>
+<li>OpenVPN AMI로 생성한 인스턴스</li>
+<li>고정 퍼블릭 IP가 할당되어 있으며, 보안 접속용 VPN 게이트웨이 역할</li>
+<li>개발자는 이 인스턴스를 통해 프라이빗 인스턴스에 접근</li>
+</ul>
+</li>
+<li><strong>Route53</strong>
+<ul>
+<li>도메인 관리 섯비스</li>
+<li>사용자 요청을 ALB를 통해 EC2 인스턴스로 전달(도메인과 연결됨)</li>
+</ul>
+</li>
+<li><strong>S3 Bucket(images)</strong>
+<ul>
+<li>정적 리소스(이미지, 파일 등) 저장 용도로 연동</li>
+<li>향후 애플리케이션 로그 및 분석 데이터를 적재하는 용도로도 확장 가능</li>
+</ul>
+</li>
+<li><strong>Developer</strong>
+<ul>
+<li>GitHub Actions를 통해 빌드된 Docker 이미지를 ECR에 Push</li>
+<li>OpenVPN을 통해 인스턴스에 접근하여 <code>docker-compose pull</code> → <code>up -d</code> 명령으로 배포 수행</li>
+</ul>
+</li>
+</ul>
+<h3>🧱 주요 구성 요소 (GCP)</h3>
+<ul>
+<li><strong>VPC (SSMU-AI)</strong>
+<ul>
+<li>CIDR: <code>10.0.0.0/16</code></li>
+</ul>
+</li>
+<li><strong>Public Subnet (SUBNET-SSMU-AI-PUBLIC)</strong>
+<ul>
+<li>CIDR: <code>10.0.10.0/24</code></li>
+</ul>
+</li>
+</ul>
 
+<ul>
+<li><strong>GCP Compute Engine – AI 서버 (Standard VM)</strong>
+<ul>
+<li>Chroma DB/FastAPI 서버가 각각 Docker 컨테이너로 구동되는 인스턴스</li>
+</ul>
+</li>
+<li><strong>GCP Compute Engine – GPU 서버 (AI 모델 전용)</strong>
+<ul>
+<li>AI 모델 (LLM 기반 추론 서버)을 구동하는 인스턴스</li>
+</ul>
+</li>
+</ul>
+<hr>
 <h1>⚓ 컨테이너 배포 전략 설계</h1>
 <h2><strong>🧩</strong> 도입 배경 및 필요성</h2>
 <ul>
@@ -39,6 +111,7 @@
 백엔드 (Spring Boot) | ✅ | .jar 실행 환경을 Docker 이미지화하여 배포 편의성 향상
 AI 서버 (FastAPI) | ✅ | Python + Uvicorn 환경 및 의존성 패키지를 포함한 이미지 구성으로 실행 안정성 확보
 DB (MySQL) | ❌ | RDS 인스턴스 사용 → Docker로 컨테이너화하지 않음
+DB (Chroma) | ✅ | 벡터 검색용 DB로 FastAPI와 함께 GCP VM에 Docker 컨테이너로 배포되어 빠른 통신 및 리소스 분리 확보
 
 
 <blockquote>
@@ -59,13 +132,8 @@ DB (MySQL) | ❌ | RDS 인스턴스 사용 → Docker로 컨테이너화하지 �
 </li>
 </ul>
 <hr>
-<h2>테스트</h2>
-<blockquote>
-<p>예: git push → GitHub Actions에서 빌드 및 ECR push 완료</p>
-<p>EC2에서 <code>docker-compose pull &amp;&amp; docker-compose up -d</code></p>
-<p>→ <strong>1분 30초~2분 안에 전체 서비스 반영 완료</strong></p>
-</blockquote>
-<!-- notionvc: 7fa256c9-1b0d-4cc0-9f84-8daad16e8273 -->
+<!-- notionvc: 318d322d-59a8-4f4b-9c4f-e921a354600a -->
+
 ---
 
-> 📌 본 페이지는 **2025년 4월 21일**에 마지막으로 업데이트되었습니다.
+> 📌 본 페이지는 **2025년 4월 24일**에 마지막으로 업데이트되었습니다.
