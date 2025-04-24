@@ -33,7 +33,9 @@
 - 운영환경 기준 자동화된 서비스 교체 및 재시작
 
 ### ✅ [Docker 컨테이너 기반 환경 설계](./Docker)
-
+- AWS와 GCP에 걸쳐 FE/BE/AI를 분산 배포하며, 모든 서비스는 Docker Compose 기반 컨테이너로 구성
+- CI/CD는 GitHub Actions + ECR을 활용하여 자동화되어 있으며, Slack 연동과 태그 기반 롤백 전략 적용
+- 전체 인프라의 예상 월간 비용은 약 $250 수준
 
 ---
 
