@@ -27,7 +27,7 @@
 ---
 
 ### 📦 기술 스택
-- **Frontend**: -
+- **Frontend**: React v18
 - **Backend**: -
 - **DB**: -
 - **Deployment**: - AWS, GCP
