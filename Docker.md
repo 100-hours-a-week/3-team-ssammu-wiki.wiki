@@ -1,5 +1,3 @@
-# 4단계 - Docker 컨테이너화 배포
-
 # 📐 컨테이너 구조 다이어그램
 ![CareerBee_Docker drawio](https://github.com/user-attachments/assets/d1d7d425-21e5-453f-82ad-b7d443c8dfd6)
 
