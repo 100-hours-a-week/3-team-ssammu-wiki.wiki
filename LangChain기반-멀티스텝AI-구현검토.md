@@ -186,3 +186,89 @@ def create_prompt_resume(data):
 - Resume 전체를 조립하는 DocumentAssemblyChain 구성
 
 => **요약**: 지금은 LLM 없이도 충분하지만, 향후 확장성을 고려해 모듈화된 구조로 개발하는 것이 유리함.
+
+## **LangChain 기반 최신 이슈 정리 파이프라인 설계 및 활용 정리**
+
+### 1. LangChain 기반 AI 추론 흐름도
+
+- 전체 체인 흐름 설명
+    
+    
+    | **단계** | **설명** |
+    | --- | --- |
+    | 1 | 사용자가 지정한 기업 이름(corp_name)을 기반으로 벡터DB(ChromaDB)에서 의미 기반 검색 수행 |
+    | 2 | 검색 결과로 나온 뉴스/공시 텍스트를 하나의 context로 통합 |
+    | 3 | 이 context를 기반으로 LLM에 요약 요청 (프롬프트 기반) |
+    | 4 | 요약 결과를 반환하여 ‘최신 이슈’ 콘텐츠 생성 |
+- 체인 내 LangChain 컴포넌트 및 역할
+    - SentenceTransformerEmbeddings
+        
+        → ChromaDB에 의미 기반 검색을 가능하게 하기 위해 문장 임베딩 수행
+        
+    - Chroma.as_retriever()
+        
+        → 검색(Query) 단계에서 의미 기반으로 문서를 찾아주는 Retriever 역할 수행
+        
+
+### 2. 사용된 도구 및 외부 리소스
+
+| **도구/리소스** | **사용 목적** | **세부 설명** |
+| --- | --- | --- |
+| SentenceTransformerEmbeddings | 의미 기반 검색 임베딩 모델 | "snunlp/KR-SBERT-V40K-klueNLI-augSTS" 모델 사용 |
+| ChromaDB | 벡터 저장 및 검색 | 뉴스/공시 임베딩 저장 후 의미 검색에 활용 |
+| vLLM 서버 (OpenAI API 호환) | 요약 생성용 LLM 서버 | http://localhost:8000/v1/chat/completions에 POST 요청 |
+
+### 3. 실제 구현한 주요 코드
+
+(1) 벡터DB + Retriever 설정
+
+```python
+embedding_function = SentenceTransformerEmbeddings(
+    model_name="snunlp/KR-SBERT-V40K-klueNLI-augSTS"
+)
+
+chroma = Chroma(
+    persist_directory="db/chroma",
+    embedding_function=embedding_function
+)
+
+retriever = chroma.as_retriever(
+    search_kwargs={
+        "filter": {"corp": corp_name},
+        "k": 8
+    }
+)
+docs = retriever.get_relevant_documents(search_query)
+```
+
+(2) 요약 요청 프롬프트 구성 및 LLM 호출
+
+```python
+prompt = (
+    f"너는 취업준비생들의 관점에서 기업 분석을 도와주는 역할이야.\n"
+    f"다음은 {corp_name}의 최근 뉴스 및 공시 정보야.\n"
+    f"'사업 전략', '채용 계획', '인사 정책', '미래 성장성', '경쟁력'에 관련된 내용을 중심으로, "
+    f"취업 준비생이 관심 가질 만한 주요 내용을 간결하고 이해하기 쉽게 요약해줘.\n\n"
+    f"{context}"
+)
+
+result = call_vllm(prompt)
+```
+
+### 4. LangChain 체인을 도입한 이유 및 장점
+
+| **항목** | **설명** |
+| --- | --- |
+| **답변 정확도 향상** | 의미 기반 검색(semantic retrieval)을 통해, 단순 키워드 매칭보다 문맥적으로 더 관련성 높은 뉴스/공시를 요약에 사용함 |
+| **복잡한 작업 자동화** | 문서 검색 → context 구성 → 요약 요청 흐름을 하나의 체인처럼 구성해 자동화 |
+| **서비스 기능과의 연관성** | ‘최신 이슈 탭’에서 사용자가 진짜 관심 가질 만한 채용/미래성장성 위주 요약을 제공하는 데 최적화됨 |
+| **확장성 확보** | 추후 ‘경쟁사 비교 요약’, ‘3개월 트렌드 변화 요약’ 등 다양한 추가 체인 확장이 가능함 |
+
+### 5. 향후 확장 가능성
+
+- 현재는 “의미 기반 검색 + 단일 요약” 구조지만,
+- 앞으로 멀티스텝 체인을 구성할 수 있음:
+    - 예: ① 의미 기반 검색 → ② 필터링(인사/성장성) → ③ 문단별 요약 → ④ 최종 요약 통합
+- LangChain의 ConversationalRetrievalChain, MapReduceDocumentsChain 등을 사용하면 가능
+
+⇒ 요약 : 이번 ‘최신 이슈 정리’ 기능은 LangChain을 활용하여 문서 검색과 요약 흐름을 체계화했고, 의미 기반 검색과 LLM 요약을 결합함으로써 답변 품질과 확장성을 모두 확보함.
