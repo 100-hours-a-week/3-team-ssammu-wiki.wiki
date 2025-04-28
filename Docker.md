@@ -1,5 +1,7 @@
 # 📐 컨테이너 구조 다이어그램
-![CareerBee_Docker drawio](https://github.com/user-attachments/assets/d1d7d425-21e5-453f-82ad-b7d443c8dfd6)
+![CareerBee_Docker drawio](https://github.com/user-attachments/assets/ee1de79f-dc2e-46ff-90cc-fba2ee03a46d)
+
+
 
 ### 🧱 주요 구성 요소(AWS)
 
@@ -9,6 +11,14 @@
     - 리전: `ap-northeast-2`, 가용 영역: `ap-northeast-2a`, `ap-northeast-2c`
     - SUBNET-SSMU-DEV-PUBLIC-AZONE: `192.168.10.0/24`
     - SUBNET-SSMU-DEV-PUBLIC-CZONE: `192.168.110.0/24`
+- **Nat Subnet**
+  - 리전: `ap-northeast-2`, 가용 영역: `ap-northeast-2a`, `ap-northeast-2c`
+  - SUBNET-SSMU-DEV-NAT-AZONE: `192.168.20.0/24`
+  - SUBNET-SSMU-DEV-NAT-CZONE: `192.168.120.0/24`
+- **Private Subnet**
+  - 리전: `ap-northeast-2`, 가용 영역: `ap-northeast-2a`, `ap-northeast-2c`
+  - SUBNET-SSMU-DEV-PRIVATE-AZONE: `192.168.30.0/24`
+  - SUBNET-SSMU-DEV-PRIVATE-CZONE: `192.168.130.0/24`
 - **EC2 (FE + BE)**
     - 프론트/백엔드 서버가 각각 Docker 컨테이너로 구동되는 인스턴스
     - `t3.medium`2대 사용(Auto-Scaling Group)
@@ -20,10 +30,11 @@
     - `t3.micro` 사용
     - 고정 퍼블릭 IP가 할당되어 있으며, 보안 접속용 VPN 게이트웨이 역할
     - 개발자는 이 인스턴스를 통해 프라이빗 인스턴스에 접근
-- **RDS (MySQL)**
-    - 백엔드 서버에서 사용하는 관계형 데이터베이스 서비스
-    - `db.t3.micro` 사용
-    - 컨테이너 외부에 위치하여 데이터 보존성과 안정성 확보
+- **EC2 (Database)**
+    - 백엔드 서버에서 사용하는 관계형 데이터베이스 서비스를 설치할 인스턴스
+    - `t3.micro` 2대 사용(데이터베이스 이중화 - Read Replica)
+    - `docker run`명령어를 이용해 데이터베이스 서버(RDBMS)를 가동
+    - 별도의 private subnet에 위치하여 데이터 보존성과 안정성 확보
 - **Route53**
     - 도메인 관리 서비스
     - 사용자 요청을 ALB를 통해 EC2 인스턴스로 전달(도메인과 연결됨)
