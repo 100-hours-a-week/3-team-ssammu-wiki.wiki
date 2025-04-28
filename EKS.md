@@ -273,3 +273,4 @@ hpa:
   targetCPUUtilizationPercentage: 70
 ```
 ---
+> 📌 본 페이지는 **2025년 4월 28일**에 마지막으로 업데이트되었습니다.
