@@ -37,7 +37,7 @@
 - GitHub Actions + ECR로 CI/CD 자동화 → 태그 전략 기반 이미지 관리 및 Slack 연동
 - `docker-compose pull → up -d`를 중심으로 무중단 배포 + 태그 기반 수동 롤백 스크립트 제공
 
-### ☸️[Kubeadm 오케스트레이션] (./Kubernetes)
+### ☸️ [Kubeadm 오케스트레이션](./Kubernetes)
 - AWS(워커노드), GCP(마스터노드)에 kubeadm 기반 Kubernetes 클러스터 구성
 - Calico 네트워크, containerd 런타임 적용 및 NGINX Ingress 기반 외부 접근 구성
 - AWS ALB, Route53, WAF 연계 및 ArgoCD + GitHub Actions로 배포 자동화, 보안·모니터링 체계 구축
