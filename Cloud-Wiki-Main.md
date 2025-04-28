@@ -41,6 +41,11 @@
 - AWS(워커노드), GCP(마스터노드)에 kubeadm 기반 Kubernetes 클러스터 구성
 - Calico 네트워크, containerd 런타임 적용 및 NGINX Ingress 기반 외부 접근 구성
 - AWS ALB, Route53, WAF 연계 및 ArgoCD + GitHub Actions로 배포 자동화, 보안·모니터링 체계 구축
+
+### 🏄🏻 [Kubernetes(AWS ECS or EKS)기반 배포 자동화](./EKS)
+- AWS EKS를 기반으로 Kubernetes 클러스터를 구축하고, 운영 자동화 및 고가용성·확장성을 확보
+- GitHub Actions와 ArgoCD를 통한 GitOps 기반 CI/CD 파이프라인을 구현하여 무중단 블루-그린 배포 지원
+- FluentBit 기반 로그 수집 및 CloudWatch/Kinesis/S3 연동으로 로그 장기 보관 및 모니터링 체계 구축
 ---
 
 ## **📐 01. 아키텍처 개요**
