@@ -68,8 +68,51 @@
 - 내부통신: FE → BE → AI 순차 호출
 - 데이터베이스 연결: RDS(Prod/Dev 각각 운영)
 
----
+## 📶 네트워크 통제 - NetworkPolicy
 
+### NetworkPolicy란?
+
+- Kubernetes에서 **Pod 간 네트워크 통신을 제어하는 정책**
+- 기본적으로 모든 Pod는 서로 통신이 가능하지만, **NetworkPolicy를 적용하면 특정 통신만 허용**
+- **보안 강화**, **서비스 분리**, **최소 권한 원칙 적용**에 필수적
+
+### 활용 예시
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-to-db
+  namespace: backend
+spec:
+  podSelector:
+    matchLabels:
+      role: db
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: backend
+```
+
+- 이 예시는 "role=backend"인 Pod만 "role=db"인 Pod로 접근을 허용
+- 프론트엔드에서 DB에 직접 접근하는 것을 차단하고, 백엔드만 접근하게 만드는 보안 구조를 구현 가능
+---
+## ⚡ Kubernetes 오토스케일링 기능 요약
+
+종류 | 기능 | 설명
+-- | -- | --
+HPA (Horizontal Pod Autoscaler) | Pod 수 자동 조절 | CPU, Memory, Custom Metrics 기반으로 Pod 늘리고 줄임
+VPA (Vertical Pod Autoscaler) | Pod 리소스 요청/제한 자동 조정 | Pod CPU/Memory 요청량을 동적으로 조정 (단, 재시작 필요)
+CA (Cluster Autoscaler) | 노드 수 자동 조정 | 전체 클러스터 노드(EC2 인스턴스) 수를 자동 확장/축소
+KEDA (Event-driven Autoscaler) | 외부 이벤트 기반 스케일링 | Kafka, SQS, Redis 등 이벤트 트래픽량 기반 Pod 수 조정 가능
+HPA Custom Metrics | 사용자 정의 지표 기반 스케일링 | 예: Redis 큐 길이, DB 커넥션 수 등으로 스케일링 가능
+
+✅ EKS에서도 모두 구현 가능
+
+✅ Custom Metrics는 별도 어댑터 설치(Prometheus Adapter 등)가 필요 (FluentBit, CloudWatch만으로는 부족)
+
+---
 ## 🗄️ Storage (Persistent Volume)
 
 - PVC → PV → EBS 구조
@@ -200,6 +243,15 @@ data:
 ## 🌓 블루-그린 배포
 
 - 블루와 그린 환경을 병렬로 운영해 무중단으로 새 버전을 롤아웃하는 배포 방식
+
+### ⚖️ Kubernetes 배포 방식 비교
+
+항목 | Rolling Update | Blue-Green Deployment | Canary Deployment
+-- | -- | -- | --
+개요 | 기존 Pod를 순차적으로 교체 | 기존(Blue)과 신규(Green)을 병렬 운영 후 전환 | 신규 버전을 일부 트래픽에만 적용 후 점진 확대
+장점 | 리소스 절약, 다운타임 최소화 | 완벽한 롤백 가능, 장애 대응 빠름 | 세밀한 품질 검증, 위험 최소화
+단점 | 교체 중 오류 시 롤백 복잡 | 리소스 두 배 필요 (Blue/Green 유지) | 트래픽 분배/모니터링 체계 필요
+
 
 ### 블루-그린 배포 선택 이유
 
