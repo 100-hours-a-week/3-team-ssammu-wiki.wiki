@@ -55,7 +55,7 @@
 <summary>📝 스프린트2 회고</summary>
 <div markdown="1">
 
-- [[🧾 Sprint 2 팀 회고록|WEEK-1-팀-회고록]]
+- [[🧾 스프린트2 팀 회고록|WEEK-1-팀-회고록]]
 
 </div>
 </details>
