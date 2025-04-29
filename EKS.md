@@ -277,10 +277,9 @@ data:
 
 ---
 
-## ☸️ Helm Chart 구조
-
-```yaml
-careerbee-chart/
+<h2>☸️ Helm Chart 예시</h2>
+<h3>구조</h3>
+<pre><code class="language-yaml">careerbee-chart/
 ├── Chart.yaml             # 차트 메타데이터
 ├── values.yaml            # 기본 값 정의
 ├── templates/
@@ -289,22 +288,16 @@ careerbee-chart/
 │   ├── hpa.yaml           # HPA 템플릿
 │   ├── ingress.yaml       # Ingress 리소스
 │   └── _helpers.tpl       # 템플릿 헬퍼 함수
-```
-
-### Chart.yaml
-
-```yaml
-apiVersion: v2
+</code></pre>
+<h3><strong><code>Chart.yaml</code></strong></h3>
+<pre><code class="language-yaml">apiVersion: v2
 name: careerbee
 description: CareerBee 서비스 Helm 차트
 version: 0.1.0
-appVersion: "1.0.0"
-```
-
-### values.yaml
-
-```yaml
-replicaCount: 3
+appVersion: &quot;1.0.0&quot;
+</code></pre>
+<h3><strong><code>values.yaml</code></strong></h3>
+<pre><code class="language-yaml">replicaCount: 3
 image:
   repository: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/careerbee-be
   tag: prod-1.0.1
@@ -323,6 +316,150 @@ hpa:
   minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 70
-```
+ingress:
+  host: careerbee.dev.example.com
+</code></pre>
+<h3><code>templates/deployment.yaml</code></h3>
+<pre><code class="language-yaml">yaml
+복사편집
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include &quot;careerbee.fullname&quot; . }}
+  labels:
+    app: {{ include &quot;careerbee.name&quot; . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include &quot;careerbee.name&quot; . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include &quot;careerbee.name&quot; . }}
+    spec:
+      containers:
+        - name: {{ include &quot;careerbee.name&quot; . }}
+          image: &quot;{{ .Values.image.repository }}:{{ .Values.image.tag }}&quot;
+          ports:
+            - containerPort: 8080
+          resources:
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+</code></pre>
+<h3><code>templates/service.yaml</code></h3>
+<pre><code class="language-yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include &quot;careerbee.fullname&quot; . }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: 8080
+      protocol: TCP
+  selector:
+    app: {{ include &quot;careerbee.name&quot; . }}
+</code></pre>
+<h3><code>templates/hpa.yaml</code></h3>
+<pre><code class="language-yaml">{{- if .Values.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include &quot;careerbee.fullname&quot; . }}-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include &quot;careerbee.fullname&quot; . }}
+  minReplicas: {{ .Values.hpa.minReplicas }}
+  maxReplicas: {{ .Values.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage }}
+{{- end }}
+</code></pre>
+<h3><code>templates/ingress.yaml</code></h3>
+<pre><code class="language-yaml">apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include &quot;careerbee.fullname&quot; . }}
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include &quot;careerbee.fullname&quot; . }}
+                port:
+                  number: {{ .Values.service.port }}
+
+</code></pre>
+<blockquote>
+<p>values.yaml 안에 ingress.host 값도 추가돼 있어야 정상 동작</p>
+</blockquote>
+<h3><code>templates/_helpers.tpl</code></h3>
+<pre><code class="language-yaml">{{/*
+Generate a name for resources
+*/}}
+{{- define &quot;careerbee.name&quot; -}}
+careerbee
+{{- end }}
+
+{{/*
+Generate a fullname for resources
+*/}}
+{{- define &quot;careerbee.fullname&quot; -}}
+{{ .Release.Name }}-{{ include &quot;careerbee.name&quot; . }}
+{{- end }}
+</code></pre>
+<hr>
+<h1>💰 비용 예측</h1>
+
+구성 요소 | 예상 비용 (월간) | 설명
+-- | -- | --
+EC2 t3.medium (Worker Node, FE/BE) X 4 | 약 $60~65 | EKS 클러스터 Worker Node로 사용 (FE/BE 마이크로서비스 운영)
+EC2 t3.micro (OpenVPN) | 약 $5 | 개발자 전용 VPN 서버 (Private Subnet 접근용)
+EKS(Cluster) X 2 | 약 $36 | Dev/Prod 별로 EKS 클러스터 2개 운영 (Control Plane 관리비: $0.10/시간)
+ECR 스토리지 | 약 $3 | Docker 이미지 저장소 (ECR GB당 과금)
+S3 (정적 리소스 저장) | 약 $1~3 | 이미지, 로그 백업용 S3 버킷 (저장량/트래픽에 따라 가변)
+VPC X 3 + NAT Gateway + Transit Gateway | 약 $90 | Dev/Prod/Shared용 VPC 3개 + Transit 연결용 기본 비용
+Elastic Load Balancer(ALB) X 2 | 약 $30~40 | Public ALB 2개 (Dev/Prod용 Ingress Controller 앞단 배치)
+EC2 GPU 인스턴스(AI) X 2 | 약 $267 | g5g.2xlarge, FastAPI inferencing 서버 + AI 모델
+NAT Gateway | 약 $40 | Private Subnet의 인터넷 통신용 (시간당 + 트래픽당 요금)
+Transit Gateway | 약 $50 | Dev VPC - Prod VPC - 외부망 연동 트래픽 라우팅
+RDS(MySQL) X 2 | 약 $200 | 운영용 RDS (Multi-AZ 활성화), Dev/Prod 각 1개
+
+
+<blockquote>
+<p>💡 예상 총합 (월): 약 $790 수준(주 45시간 운영 기준)</p>
+</blockquote>
+
 ---
 > 📌 본 페이지는 **2025년 4월 29일**에 마지막으로 업데이트되었습니다.
