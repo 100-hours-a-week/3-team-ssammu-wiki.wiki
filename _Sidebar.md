@@ -50,22 +50,12 @@
 </div>
 </details>
 
-## 📆 주간 회고
+## 📆 스프린트 회고
 <details>
-<summary>📝 1주차 회고</summary>
+<summary>📝 스프린트2 회고</summary>
 <div markdown="1">
 
-- [[🧾 WEEK 1 팀 회고록|WEEK-1-팀-회고록]]
+- [[🧾 Sprint 2 팀 회고록|WEEK-1-팀-회고록]]
 
 </div>
 </details>
-
-## 💁 리뷰
-- [1️⃣ 스프린트 리뷰](./1-Spring-Review)
-- [2️⃣ 스프린트 리뷰](./2-Spring-Review)
-- [3️⃣ 스프린트 리뷰](./3-Spring-Review)
-- [4️⃣ 스프린트 리뷰](./4-Spring-Review)
-- [5️⃣ 스프린트 리뷰](./5-Spring-Review)
-- [6️⃣ 스프린트 리뷰](./6-Spring-Review)
-- [7️⃣ 스프린트 리뷰](./7-Spring-Review)
-- [8️⃣ 스프린트 리뷰](./8-Spring-Review)
