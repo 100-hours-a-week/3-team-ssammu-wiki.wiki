@@ -98,7 +98,7 @@
 | 프론트엔드 (Next.js + Vite) | ✅ | 정적 리소스를 이미지로 패키징하여 빌드 → 전송 구조 단순화 |
 | 백엔드 (Spring Boot) | ✅ | `.jar` 실행 환경을 Docker 이미지화하여 배포 편의성 향상 |
 | AI 서버 (FastAPI) | ✅ | Python + Uvicorn 환경 및 의존성 패키지를 포함한 이미지 구성으로 실행 안정성 확보 |
-| DB (MySQL) | ❌ | RDS 인스턴스 사용 → Docker로 컨테이너화하지 않음 |
+| DB (MySQL) | ✅ | MySQL 서버를 Docker로 컨테이너화 |
 | DB (Chroma) | ✅ | 벡터 검색용 DB로 FastAPI와 함께 GCP VM에 Docker 컨테이너로 배포되어 빠른 통신 및 리소스 분리 확보 |
 
 ## ⏱️ **Big Bang 배포 vs Docker 기반 배포 소요 시간 비교**
@@ -226,7 +226,7 @@ docker run -d --name careerbee-be -p 8080:8080 careerbee-be:rollback
       restart: always
       environment:
         - SPRING_PROFILES_ACTIVE=prod
-        - DB_HOST=rds.careerbee.ap-northeast-2.rds.amazonaws.com
+        - DB_HOST= MYSQL
       networks:
         - app-net
 
