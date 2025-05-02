@@ -160,38 +160,55 @@ DB (MySQL) | - (내부용) | 3306 (내부 접속) | 외부 비공개, 서버 내
 ※ 모든 명령어는 deploy/scripts 디렉토리 기준
 
 ```bash
-!/bin/bash
+#!/bin/bash
 
-SERVER_USER=ubuntu
-SERVER_IP=<GCP-VM-IP>
+SERVER_USER=ssmu-morgan
+SERVER_IP=34.64.180.54
 SSH_KEY=~/.ssh/gcp-ssmu-dev-key
+JAR_NAME=careerbee-0.0.1-SNAPSHOT.jar
+PROFILE=dev
+
+# 백엔드 JAR 빌드 아티팩트 경로
+LOCAL_JAR_PATH=../backend/3-team-CareerBee-be/build/libs/$JAR_NAME
+REMOTE_RELEASE_DIR=~/release
+REMOTE_APP_LINK=~/app.jar
+
+TIMESTAMP=$(date +%Y%m%d%H%M%S)
+REMOTE_JAR_PATH=$REMOTE_RELEASE_DIR/app-$TIMESTAMP.jar
 
 echo "[1] 백엔드 JAR 전송 중..."
-scp -i $SSH_KEY ../backend/build/libs/app.jar $SERVER_USER@$SERVER_IP:~/release/app-$(date +%Y%m%d%H%M%S).jar
+scp -i $SSH_KEY $LOCAL_JAR_PATH $SERVER_USER@$SERVER_IP:$REMOTE_JAR_PATH
+
 
 echo "[2] 프론트엔드 정적 파일 전송 중..."
 scp -i $SSH_KEY -r ../frontend/dist/* $SERVER_USER@$SERVER_IP:/var/www/html/
 
+
 echo "[3] AI 서버 소스코드 전송 중..."
 scp -i $SSH_KEY -r ../ai-server $SERVER_USER@$SERVER_IP:~/ai-server/
 
+
 echo "[4] 백엔드 실행 중단 및 재시작..."
 ssh -i $SSH_KEY $SERVER_USER@$SERVER_IP <<EOF
-  pkill -f 'app.jar' || echo "기존 백엔드 없음"
-  ln -sf \$(ls -t ~/release/app-*.jar | head -n 1) ~/app.jar
-  nohup java -jar ~/app.jar > ~/logs/backend.log 2>&1 &
+  pkill -f '$JAR_NAME' || echo "기존 백엔드 없음"
+  mkdir -p $REMOTE_RELEASE_DIR ~/logs
+  ln -sf $REMOTE_JAR_PATH $REMOTE_APP_LINK
+  nohup java -jar -Dspring.profiles.active=$PROFILE $REMOTE_APP_LINK > ~/logs/backend.log 2>&1 &
 EOF
+
 
 echo "[5] AI 서버 재시작..."
 ssh -i $SSH_KEY $SERVER_USER@$SERVER_IP <<EOF
   cd ~/ai-server
-  source venv/bin/activate || python3 -m venv venv && source venv/bin/activate
+  python3 -m venv venv && source venv/bin/activate || source venv/bin/activate
   pip install -r requirements.txt
   pkill -f 'uvicorn' || echo "기존 AI 없음"
   nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ~/logs/ai.log 2>&1 &
 EOF
 
+
 echo "✅ 배포 완료"
+
 
 ```
 
@@ -323,4 +340,4 @@ bash rollback.sh
 | **보안 취약** | SSH 키 공유, 포트 노출 등으로 보안 위험 증가 | GCP OS Login으로 사용자별 SSH 분리, IAM 권한 제어, VPC 내부망 활용 |
 | **모니터링 부재** | 장애 발생 인지 지연, 서버 상태를 실시간으로 파악하기 어려움 | `top`, `tail` 등 기본 명령어 자동화 후, Cloud Monitoring, Slack Alert 연동으로 실시간 대응 체계 구축 |
 
-> 📌 본 페이지는 **2025년 4월 18일**에 마지막으로 업데이트되었습니다.
+> 📌 본 페이지는 **2025년 5월 2일**에 마지막으로 업데이트되었습니다.
