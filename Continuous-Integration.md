@@ -91,10 +91,25 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 
 | 브랜치 이름 | 용도 | 병합 방식 | 브랜치 생성 기준 | 파이프라인 설명 |
 | --- | --- | --- | --- | --- |
-| `main` | 운영 배포 브랜치 | Push, PR + 리뷰 후 병합 | - | build → test → lint → artifact |
-| `dev` | 통합 테스트 브랜치 | Push, PR + 리뷰 후 병합 | `main` | build → test → lint |
+| `main` | 운영 기준 안정화된 코드 스냅샷 - 운영 릴리즈 후 merge됨 | Push, PR + 리뷰 후 병합 | - |  |
+| `release/x.y.z` | 운영 배포 브랜치 | Push, PR + 리뷰 후 병합 | `dev` | build → test → lint → artifact |
+| `dev` | 통합 테스트 브랜치 | Push, PR + 리뷰 후 병합 | `main` | build → test → lint → artifact|
 | `feature/*` | 기능 개발 브랜치 | Push | `dev` | lint |
-| `hotfix/*` | 운영 중 긴급 수정 | Push | `main` | build → test → lint |
+| `hotfix/*` | 운영 중 긴급 수정 | Push | `release` | build → test → lint |
+
+## 브랜치 흐름도 요약
+```
+(feature/회원가입) → dev → release/1.0.0 → main
+                          ↑         ↓
+                     hotfix/*     운영 기준 스냅샷
+```
+
+## 운영 시 유의사항
+`release` 브랜치는 운영 배포 전 QA 최종 공간입니다. 검수 후에만 `main`에 병합합니다.
+
+`main`은 운영 배포 이력이 축적된 스냅샷 저장소 역할을 하며, 직접 배포에는 관여하지 않습니다.
+
+긴급 수정 시에는 반드시 `hotfix/*`를 사용하며, `release`와 `dev`에 모두 병합합니다.
 
 ---
 
@@ -144,11 +159,11 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 
 ---
 
-### 🟢 `main` 브랜치 파이프라인
+### 🟢 `release/x.y.z` 브랜치 파이프라인
 
 | 항목 | 내용 |
 | --- | --- |
-| **Trigger** | `push`, `pull_request`  (PR 대상이 main일 경우) |
+| **Trigger** | `push`, `pull_request`  (PR 대상이 release일 경우) |
 | **주요 단계** | `checkout → install → build → test → lint` |
 | **배포 여부** | ✅ 운영 환경 자동 반영 |
 | **기능** | 실서비스 반영, 안정성 확보 최우선 |
@@ -162,7 +177,7 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 | **Trigger** | `push` |
 | **주요 단계** | `checkout → install → build → test → lint` |
 | **배포 여부** | ❌ **없음 (main 병합 시 자동 배포 진행)** |
-| **기능** | 긴급 수정 사항에 대해 main 수준의 품질 체크 및 빠른 배포 지원 |
+| **기능** | 긴급 수정 사항에 대해 release 수준의 품질 체크 및 빠른 배포 지원 |
 
 ---
 
@@ -170,8 +185,8 @@ GitHub과 완전히 통합되는 CI 도구로는 **GitHub Actions**를 선택했
 <img width="670" alt="스크린샷 2025-04-23 11 37 14" src="https://github.com/user-attachments/assets/6e12a2e6-3026-4f33-a478-2a7265e8be9d" />
 
 - 모든 브랜치는 Push 또는 PR 시 GitHub Actions CI가 자동 실행됩니다.
-- feature 브랜치는 Lint만 수행하며, dev/main에서는 Build, Test, Lint가 실행됩니다.
-- main 브랜치에서는 빌드 산출물이 GCS에 업로드되어 CD 파이프라인과 연계됩니다.
+- `feature` 브랜치는 Lint만 수행하며, `dev/release`에서는 Build, Test, Lint가 실행됩니다.
+- `main` 브랜치에서는 빌드 산출물이 GCS에 업로드되어 CD 파이프라인과 연계됩니다.
 
 ---
 
@@ -374,4 +389,4 @@ jobs:
 **대응 방향**: Lint만 실행하는 브랜치 구분, 필요한 조건에서만 full CI 실행
 
 ---
-> 📌 본 페이지는 2025년 4월 23일에 마지막으로 업데이트되었습니다.
+> 📌 본 페이지는 2025년 5월 12일에 마지막으로 업데이트되었습니다.
