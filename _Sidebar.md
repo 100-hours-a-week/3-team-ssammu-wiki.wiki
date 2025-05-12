@@ -30,6 +30,7 @@
 - [🧾 API 스펙](./API-Spec)
 - [📊 ER 다이어그램](./ER-Diagram)
 - [🌱 환경설정](./Env-Setting)
+- [🔨 트러블슈팅) (./Trouble-Shooting)
 
 ## 🥝 위키
 - [📚 BE WIKI](./BE-WIKI)
@@ -59,3 +60,4 @@
 
 </div>
 </details>
+
