@@ -126,14 +126,16 @@ terraform/
 
 ---
 
-## 🩺 05. 모니터링 및 관측성 구성
-
+## 🩺 05. 모니터링 및 부하테스트 구성
+### 모니터링
 | 목적     | 도구                    |
 |----------|-------------------------|
-| Metrics  | Prometheus, CloudWatch |
+| Metrics  | GCP Cloud Monitoring |
 | Logs     | Loki, EFK Stack         |
-| Tracing  | Tempo, Jaeger           |
-| Alerting | AlertManager + Slack 연동 |
+| Alerting | Sentry + Discord 연동 |
+
+### 부하테스트 
+- [MVP](./Loadtest-MVP)
 
 ---
 
