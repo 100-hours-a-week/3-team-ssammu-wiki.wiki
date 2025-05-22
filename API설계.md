@@ -159,10 +159,8 @@ POST /resume/draft
 ```
 | 필드명                | 타입      | 필수 | 설명                                           |
 |------------------------|-----------|------|------------------------------------------------|
-| email                  | STRING    | O   |이메일  
-|                                
-| preferred_job          | STRING    | X   |선호 직무  
-|                                
+| email                  | STRING    | O   | 이메일                                        |                                
+| preferred_job          | STRING    | X   | 선호 직무                                      |                                
 | certification_count    | INT       | O   | 자격증 개수                                    |
 | project_count          | INT       | O   | 프로젝트 개수                                  |
 | major_type             | VARCHAR   | O   | 비/전공자 유무 (MAJOR / NON_MAJOR)             |
