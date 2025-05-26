@@ -1,7 +1,5 @@
 # 📐 컨테이너 구조 다이어그램
-![CareerBee_Docker drawio](https://github.com/user-attachments/assets/ee1de79f-dc2e-46ff-90cc-fba2ee03a46d)
-
-
+![CareerBee_Docker drawio](https://github.com/user-attachments/assets/0334d61f-0439-4c65-8ad6-1a5f54331b34)
 
 ### 🧱 주요 구성 요소(AWS)
 
@@ -178,7 +176,7 @@ docker rm careerbee-be
 docker run -d --name careerbee-be -p 8080:8080 careerbee-be:rollback
 ```
 
-- Slack이나 GitHub Actions 주석을 통해 롤백 시점과 커밋 정보를 자동 기록할 수 있도록 구성
+- Discord나 GitHub Actions 주석을 통해 롤백 시점과 커밋 정보를 자동 기록할 수 있도록 구성
 
 # 📋 기술 구성 명세
 
@@ -321,7 +319,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
     - 테스트 및 Lint
     - ECR에 Docker 이미지 Push
         ↓
-[3] Slack 알림 전송
+[3] Discord 알림 전송
     - 상태: 성공/실패
     - 커밋, 작성자, 빌드 소요 시간 등 포함
         ↓
@@ -334,9 +332,9 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
     - docker logs
 ```
 
-## 🔔 Slack 연동을 통한 CI/CD 알림 설정
+## 🔔 Discord 연동을 통한 CI/CD 알림 설정
 
-- **Slack 연동 목적**: 배포 성공/실패 여부, 커밋 정보, 빌드 시간 등을 Slack으로 전달하여 실시간 대응 가능
+- **Discord 연동 목적**: 배포 성공/실패 여부, 커밋 정보, 빌드 시간 등을 Discord로 전달하여 실시간 대응 가능
 - **적용 위치**: GitHub Actions 내 워크플로우 마지막 단계에 삽입
 
 ### 🏁 스크립트 예시(GitHub Actions)
@@ -358,7 +356,7 @@ on:
 
 env:
   ECR_REGISTRY: 123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
-  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+  SLACK_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
 
 jobs:
   build-and-deploy:
@@ -389,17 +387,17 @@ jobs:
           docker build -t $ECR_REGISTRY/careerbee-ai:prod-1.0.0 ./ai
           docker push $ECR_REGISTRY/careerbee-ai:prod-1.0.0
 
-      - name: Notify to Slack
+      - name: Notify to Discord
         if: always()
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
           fields: repo,message,commit,author,job,took
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 
-> 운영 배포 시점과 연동하여 Slack 채널로 빠르게 알림이 가므로, 장애 대응 시간 최소화 및 배포 승인 커뮤니케이션에 용이함
+> 운영 배포 시점과 연동하여 Discord 채널로 빠르게 알림이 가므로, 장애 대응 시간 최소화 및 배포 승인 커뮤니케이션에 용이함
 > 
 
 ## ⚙️ 배포 플로우 요약
@@ -438,4 +436,4 @@ jobs:
 
 ---
 
-> 📌 본 페이지는 **2025년 4월 28일**에 마지막으로 업데이트되었습니다.
+> 📌 본 페이지는 **2025년 5월 26일**에 마지막으로 업데이트되었습니다.
