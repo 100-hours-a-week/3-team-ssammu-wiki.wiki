@@ -130,8 +130,8 @@ terraform/
 ### 모니터링
 | 목적     | 도구                    |
 |----------|-------------------------|
-| Metrics  | GCP Cloud Monitoring |
-| Logs     | Loki, EFK Stack         |
+| Metrics  | GCP Cloud Monitoring, Scouter |
+| Logs     | Sentry         |
 | Alerting | Sentry + Discord 연동 |
 
 ### 부하테스트 
