@@ -49,7 +49,7 @@
 ## 🎯 2. **혼합 시나리오: 지도 진입 → 마커 클릭 → 상세페이지 진입 반복**
 
 - 1명의 사용자가 다음을 반복:
-    1. 지도 진입
+    1. 지도 진입 (`/api/v1/companies`)
     2. 마커 클릭(`/api/v1/comapanies/{companyId}/summary`)
     3. 10초 대기 → 상세페이지 진입(`/api/v1/comapanies/{companyId}`)
 
