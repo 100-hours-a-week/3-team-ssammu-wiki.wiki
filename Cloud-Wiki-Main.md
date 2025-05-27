@@ -135,7 +135,7 @@ terraform/
 | Alerting | Sentry + Discord 연동 |
 
 ### 부하테스트 
-- [MVP](./Loadtest-MVP)
+- [MVP](./MVP-Loadtest)
 
 ---
 
