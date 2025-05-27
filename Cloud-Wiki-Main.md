@@ -7,11 +7,10 @@
 
 ## 🧭 프로젝트 방향성
 
-이 프로젝트는 GCP 기반 단일 인스턴스 수동 배포(Big Bang)에서 시작해,  
-점진적으로 **CI/CD 자동화 → MSA 분리 → 모니터링/보안 도입 → EKS 기반 고가용성 아키텍처 구축**으로 발전하는 구조입니다.
-
-모든 단계는 **실제 구성 경험을 통해 도구의 필요성과 효율성을 검증**하는 데 초점을 맞추고 있으며,  
-최종적으로는 **풀 오토메이션 기반의 운영 가능한 클라우드 플랫폼 구축**이 목표입니다.
+- **초기**: GCP 기반 단일 VM에 모든 구성 수동 배포 (Big Bang)
+- **중기**: Docker 기반 컨테이너화 및 GitHub Actions 중심의 자동화 구축(AWS + GCP)
+- **고도화**: Argo CD + Helm 기반 GitOps, AWS EKS 기반 마이크로서비스 전환
+- **장기 목표**: **풀 오토메이션 인프라 + 고가용성 아키텍처 + 실시간 모니터링** 환경 구축
 
 ---
 
@@ -63,14 +62,10 @@
 | 환경 | 목적 | 특징 |
 |------|------|------|
 | Dev | 개발 | 빠른 실험, 브랜치 단위 배포 |
-| Staging | 테스트 | 운영 환경 유사 구성, QA 검증 |
 | Prod | 운영 | 고가용성, 보안 강화, 실사용자 대상 |
 
 
-예시:
-- S3 버킷: `myapp-dev-*`, `myapp-stg-*`, `myapp-prod-*`
-- EKS 클러스터: `eks-dev`, `eks-stg`, `eks-prod`
-- DB 인스턴스: 스테이징은 RDS 테스트 클래스 사용
+- 예시 리소스: `s3://careerbee-dev-*`, `eks-stg`, `rds-prod`
 
 ---
 
@@ -102,25 +97,29 @@ EKS에 자동 배포
 
 ### **배포 전략**
 
-- **Staging**: Rolling update
+- **Develop**: Rolling update
 - **Production**: Blue-Green 또는 Canary
 
 ---
 
 ## 📦 04. IaC 구성 전략 (Terraform)
 
-- 디렉토리 분리: `modules`, `environments`, `backend.tf`
-- 환경 분리: `dev`, `stg`, `prod` 별 workspace
-- 상태 관리: S3 + DynamoDB 기반 원격 백엔드
+- 구조: `modules`, `v1`, `backend.tf`로 역할 분리
+- 상태 관리: S3 + DynamoDB 기반 remote backend 구성
+- 버전 별 workspace 분리 운영
 
 ```bash
 terraform/
 ├── modules/
 │   ├── vpc/
 │   └── eks/
-├── environments/
+├── v1/
 │   ├── dev/
 │   └── prod/
+├── v2/
+│   ├── dev/
+│   └── prod/
+...
 └── backend.tf
 ```
 
@@ -134,16 +133,16 @@ terraform/
 | Logs     | Sentry         |
 | Alerting | Sentry + Discord 연동 |
 
-### 부하테스트 
-- [MVP](./MVP-Loadtest)
+### [부하테스트](./Loadtest)
 
 ---
 
 ## 🔒 06. 보안 정책
 
-- IAM: Least Privilege 원칙, Role 기반 접근 제어
-- Secrets: AWS Secrets Manager or SOPS
-- 네트워크: 보안 그룹 제한, Bastion 전용 접근
+- IAM 정책 최소 권한 원칙 준수 (Least Privilege)
+- Secrets 저장소 분리 (SOPS or AWS Secrets Manager)
+- VPC 보안 그룹 제한 + Bastion 접근 통제
+- CloudFront, WAF 연계한 IP/지역별 차단 정책 적용
 
 ---
 
@@ -152,20 +151,6 @@ terraform/
 - RTO(복구 시간) 1시간, RPO(복구 시점) 5분 목표
 - RDS 스냅샷 자동화, S3 버전 관리
 - DR(장애 복구) 시나리오: 스크립트 기반 리전 재구성
-
----
-
-## 🛠️ 08. 사용 도구 및 버전
-
-| 도구            | 버전   | 설명             |
-|-----------------|--------|------------------|
-| Terraform       | 1.6.x  | IaC 구성         |
-| Helm            | 3.x    | Kubernetes 패키징 |
-| Argo CD         | 2.x    | GitOps CD        |
-| GitHub Actions  | 최신   | CI               |
-| Prometheus      | 2.x    | 모니터링 시스템  |
-| Grafana         | 9.x    | 시각화 대시보드  |
-| Trivy           | 최신   | 컨테이너 보안 스캔 |
 
 ---
 
