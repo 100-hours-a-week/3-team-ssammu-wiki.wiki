@@ -14,7 +14,7 @@
 
 ## 🎯 1. **지도 진입 + 마커 이미지 요청 병렬 부하**
 
-- 가상의 "사용자 1명"은 지도 페이지에 접속한다(`/api/v1/companies`)
+- 가상의 "사용자 1명"은 지도 페이지에 접속하여 특정 위치 범위 내 회사들을 불러온다(`/api/v1/companies`)
     
     → 기업 간단정보 조회 요청(`/api/v1/companies/{companyId}/summary`)
     
@@ -49,7 +49,7 @@
 ## 🎯 2. **혼합 시나리오: 지도 진입 → 마커 클릭 → 상세페이지 진입 반복**
 
 - 1명의 사용자가 다음을 반복:
-    1. 지도 진입 (`/api/v1/companies`)
+    1. 지도 진입 및 회사 목록 불러오기 (`/api/v1/companies`)
     2. 마커 클릭(`/api/v1/comapanies/{companyId}/summary`)
     3. 10초 대기 → 상세페이지 진입(`/api/v1/comapanies/{companyId}`)
 
