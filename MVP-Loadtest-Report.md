@@ -97,4 +97,74 @@
 - 전체 테스트 결과 최대 500명의 사용자 요청을 오류 없이 처리할 수 있는 안정성은 확보
 - 물리적 리소스는 여유 있는 편이지만, Spike 환경에서는 평균 95th Latency가 **17~18초**까지 급증하므로 향후 리소스 최적화, 캐시 전략 도입 등이 필요
 
-> 📌 본 페이지는 **2025년 5월 27일**에 마지막으로 업데이트되었습니다.
+# 📋 시나리오 2 - 서비스 주요 API 엔드포인트 별 최대 부하 시나리오
+- 테스트 대상 API 엔드포인트 3가지를 뽑아 테스트 수행
+- 🔹**테스트 조건**:
+  - 사용자 수: 1200명까지 단계적 증가 
+  - 시간: 6분
+  - 시나리오 종류: Ramp-up(점진적 증가)
+
+1. 지도 상 랜덤한 지점 기준 반경 500m 이내 기업 목록 조회(`/api/v1/companies?latitude=${latitude}&longitude=${longitude}&radius=500`)
+    <details>
+    <summary><h3>결과(모건)</h3></summary>
+    - CPU 사용률 1200명 기준 최대 82%
+  
+    ![map_cpu](https://github.com/user-attachments/assets/4444002e-31fe-4591-a3bc-f199c9a31e39)
+
+    - Error Rate, RPS, Response Time
+    ![loadtest_companies(1200)](https://github.com/user-attachments/assets/b6884bb7-4249-4f6b-955e-7a43602f21b1)
+
+
+    항목 | 내용
+    -- | --
+    성능 한계점 (Threshold) | RPS가 600명부터 250에서 상승하지 않음 → 리소스 병목 발생
+    안정적 처리 가능 사용자 수 | 1000명 이하 (RPS 약 250, 응답시간 1000ms 이하)
+    SQL 성능 | 안정적 (평균 15~16ms) → 백엔드 쿼리 병목 없음
+    </details>
+
+2. 무작위 기업의 간단 정보 조회(`/api/v1/companies/{companyId}/summary`)
+    <details>
+    <summary><h3>결과(모건)</h3></summary>
+    - CPU 사용률 1200명 기준 최대 43%
+
+    ![summary_cpu](https://github.com/user-attachments/assets/9b7b6fea-1bff-4b22-9df2-69e61076d88f)
+
+    - Error Rate, RPS, Response Time
+    ![loadtest_summary(1200)](https://github.com/user-attachments/assets/c79d913f-a836-460e-9f75-e8e24ef3bcad)
+
+
+    항목 | 내용
+    -- | --
+    성능 한계점 (Threshold) | RPS가 1200명부터 떨어짐 → 리소스 병목 발생
+    안정적 처리 가능 사용자 수 | 1000명 이하 (RPS 약 250, 응답시간 1000ms 이하)
+    시스템 한계 돌입 시점 | 1000명 초과 → 에러 발생 시작
+    SQL 성능 | 안정적 (평균 15~16ms) → 백엔드 쿼리 병목 없음
+
+    </details>
+
+3. 무작위 기업의 상세 정보 조회(`/api/v1/companies/{companyId}`)
+
+    <details>
+    <summary><h3>결과(모건)</h3></summary>
+    - CPU 사용률 최고 90%
+    <img width="1576" alt="details_cpu" src="https://github.com/user-attachments/assets/685b5264-66d5-4129-a6e3-85cc9386b72b" />
+
+    - Error Rate, RPS, Response Time
+    ![loadtest_details(1200)](https://github.com/user-attachments/assets/b9d9747f-c287-4024-9fd9-6acf0a7adbd5)
+
+
+    항목 | 내용
+    -- | --
+    성능 한계점 (Threshold) | RPS가 400명부터 떨어짐 → 리소스 병목 발생
+    안정적 처리 가능 사용자 수 | 400명 이하 (RPS 약 180, 응답시간 1000ms 이하)
+    시스템 한계 돌입 시점 | 400명 초과 → 에러 발생 시작
+    SQL 성능 | 안정적 (평균 15~16ms) → 백엔드 쿼리 병목 없음
+
+    </details>
+
+## 🕵🏻 결론
+
+- 각 엔드포인트 테스트 결과 상세 정보 조회 기능(`/api/v1/companies/{companyId}`)의 성능 한계점이 나머지보다 2배 정도 낮게 나옴
+- **DB 병목이 없었음**에도 이러한 현상이 나타난 것으로 보아, CPU 사용량 또는 **애플리케이션 로직의 문제**로 추정(동기 I/O 블로킹, GC, 응답 JSON의 크기 등)
+
+> 📌 본 페이지는 **2025년 5월 30일**에 마지막으로 업데이트되었습니다.
