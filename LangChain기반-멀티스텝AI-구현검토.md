@@ -78,114 +78,433 @@ print(result)
 }
 ```
 
-## 이력서 초안 작성
+# LangGraph 기반 에이전트 구현
 
-이력서 초안 작성 기능은 사용자로부터 받은 입력 정보를 바탕으로 .docx 형식의 이력서 템플릿을 자동으로 생성하는 기능임. 이 기능은 LangChain 또는 LLM 기반 멀티스텝 체인을 도입하지 않고, 단일 단계의 Python 코드로 구현됨.
+## 개요
 
-### 왜 LangChain이 필요하지 않은가?
-1. 사용자 입력 정보가 정형적이고 단순함
+LangGraph를 활용한 대화형 이력서 생성 에이전트를 구현했습니다. 이 시스템은 Redis 기반 상태 관리, 다단계 질문-답변 플로우, 그리고 최종 이력서 자동 생성까지의 전체 워크플로우를 제공합니다.
 
+## 시스템 아키텍처
+
+### 전체 플로우
+```
+사용자 → Spring → FastAPI → LangGraph Agent → Redis → LLM → S3
+```
+
+### 주요 구성 요소
+- **FastAPI**: REST API 서버
+- **LangGraph**: 대화형 에이전트 워크플로우 엔진
+- **Redis**: 상태 관리 및 세션 저장소
+- **LLM**: 질문 생성 및 이력서 작성 (VLLM/OpenAI)
+- **S3**: 최종 이력서 파일 저장
+
+## 왜 LangGraph인가?
+
+### 1. **상태 기반 대화 관리**
+- 사용자와의 다단계 대화를 체계적으로 관리
+- 각 단계별 상태 추적 및 복원 가능
+- 중단된 대화의 재개 지원
+
+### 2. **유연한 워크플로우 설계**
 ```python
+# LangGraph 노드 구조
+graph = StateGraph(ResumeAgentState)
+graph.add_node("receive_answer", ReceiveAnswerNode)
+graph.add_node("check_completion", CheckCompletionNode) 
+graph.add_node("generate_question", GenerateQuestionNode)
+graph.add_node("create_resume", CreateResumeNode)
+```
+
+### 3. **조건부 분기 처리**
+- 질문이 더 필요한지 vs 이력서 생성 완료인지 동적 판단
+- 사용자 답변에 따른 적응적 질문 생성
+- 오류 발생 시 복구 로직
+
+## 구현된 기능
+
+### 🚀 **이력서 에이전트 초기화 (`/resume/agent/init`)**
+
+**요청 흐름:**
+1. Spring → FastAPI로 초기 사용자 정보 전달
+2. 초기 `ResumeAgentState` 생성
+3. LLM을 통한 첫 번째 질문 생성
+4. Redis에 상태 저장
+5. 생성된 질문을 Spring으로 반환
+
+**핵심 구현:**
+```python
+async def initialize_resume_agent(payload: ResumeAgentInitRequest):
+    # 1. 초기 상태 생성
+    initial_state = create_initial_state(member_id=member_id, inputs=payload.inputs)
+    
+    # 2. 첫 번째 질문 생성
+    first_question = await _generate_first_question(initial_state)
+    
+    # 3. Redis에 상태 저장
+    save_success = await redis_client.save_state(member_id, initial_state)
+    
+    # 4. 응답 반환
+    return {"member_id": member_id, "question": first_question}
+```
+
+### 🔄 **이력서 에이전트 업데이트 (`/resume/agent/update`)**
+
+**요청 흐름:**
+1. 사용자 답변 수신
+2. Redis에서 기존 상태 로드
+3. LangGraph 워크플로우 실행
+4. 다음 질문 생성 OR 이력서 완성
+5. 결과에 따라 Redis 저장/삭제
+
+**핵심 구현:**
+```python
+async def update_resume_agent(payload: ResumeAgentUpdateRequest):
+    # 1. 동시성 제어 - 락 획득
+    await self._acquire_lock_or_fail(member_id)
+    
+    try:
+        # 2. 기존 상태 로드 및 검증
+        current_state = await self._get_and_validate_state(member_id)
+        
+        # 3. 답변 처리
+        updated_state = self._process_answer(current_state, answer)
+        
+        # 4. LangGraph 실행
+        final_state = await self._execute_agent_workflow(updated_state)
+        
+        # 5. 결과 처리
+        if final_state.info_ready:
+            # 완료: S3 업로드 & Redis 삭제
+            return await self._handle_completion(member_id, final_state)
+        else:
+            # 계속: 다음 질문 & Redis 저장
+            return await self._handle_next_question(member_id, final_state)
+    finally:
+        await self._safe_release_lock(member_id)
+```
+
+### 📊 **Redis 기반 상태 관리**
+
+**상태 저장/로드:**
+```python
+class RedisClient:
+    async def save_state(self, member_id: int, state: ResumeAgentState) -> bool:
+        state_dict = state.to_redis_dict()
+        # datetime 직렬화 문제 해결
+        state_json = json.dumps(state_dict, ensure_ascii=False, default=str)
+        
+    async def load_state(self, member_id: int) -> Optional[ResumeAgentState]:
+        state_data = json.loads(state_json)
+        return ResumeAgentState.from_redis_dict(state_data)
+```
+
+**동시성 제어:**
+```python
+async def acquire_lock(self, member_id: int) -> bool:
+    # Redis SET NX EX 명령으로 원자적 락 구현
+    result = await asyncio.to_thread(
+        self.redis_client.set, lock_key, lock_value, nx=True, ex=timeout
+    )
+```
+
+### 🤖 **LangGraph 워크플로우**
+
+**노드 구조:**
+1. **ReceiveAnswerNode**: 사용자 답변 처리
+2. **CheckCompletionNode**: 완료 조건 확인
+3. **GenerateQuestionNode**: 다음 질문 생성
+4. **CreateResumeNode**: 최종 이력서 생성
+
+**실행 흐름:**
+```python
+async def _execute_agent_workflow(self, state: ResumeAgentState):
+    final_step = None
+    async for step in resume_agent.astream(state):
+        final_step = step
+    return self._extract_final_state(final_step)
+```
+
+## 해결한 기술적 과제
+
+### 1. **DateTime 직렬화 오류**
+**문제:** Redis 저장 시 datetime 객체 JSON 직렬화 실패  
+**해결:** `json.dumps(..., default=str)` 추가
+
+### 2. **응답 스키마 불일치**
+**문제:** 클라이언트는 `isComplete`를 기대하는데 서버는 `is_complete` 반환  
+**해결:** Pydantic alias 추가
+```python
+class ResumeAgentUpdateResponse(BaseModel):
+    is_complete: bool = Field(..., alias="isComplete")
+    resume_object_key: Optional[str] = Field(None, alias="resumeObjectKey")
+    
+    class Config:
+        by_alias = True
+```
+
+### 3. **VLLM 연결 및 Fallback 처리**
+**문제:** 원격 VLLM 서버 연결 불안정  
+**해결:** OpenAI API fallback + 에러 처리 강화
+
+### 4. **동시성 제어**
+**문제:** 같은 사용자의 동시 요청 처리  
+**해결:** Redis 락 메커니즘 구현
+
+## 테스트 결과
+
+### ✅ **성공한 테스트들**
+- Redis 연결 및 기본 CRUD 작업
+- 상태 저장/로드/삭제 기능
+- init → update 전체 플로우
+- S3 파일 업로드
+- 동시성 제어 (락 기능)
+
+### 📊 **실제 테스트 결과**
+```bash
+🎯 === 이력서 에이전트 전체 플로우 테스트 ===
+✅ 서버 상태: healthy
+✅ 초기화 성공
+✅ 3번의 질문-답변 완료
+✅ 이력서 생성 완료
+📄 S3 업로드: resume/resume_agent_20250708_102544.docx
+```
+
+## 시퀀스 다이어그램
+
+### 초기화 플로우
+```mermaid
+sequenceDiagram
+    participant User
+    participant Spring
+    participant FastAPI
+    participant Redis
+    participant LLM
+    
+    User->>Spring: 고급 이력서 생성 요청
+    Spring->>FastAPI: POST /resume/agent/init
+    FastAPI->>LLM: 첫 질문 생성
+    FastAPI->>Redis: 상태 저장
+    FastAPI-->>Spring: question 반환
+```
+
+### 업데이트 플로우
+```mermaid
+sequenceDiagram
+    participant User
+    participant Spring
+    participant FastAPI
+    participant Redis
+    participant LangGraph
+    participant S3
+    
+    User->>Spring: 답변 제출
+    Spring->>FastAPI: POST /resume/agent/update
+    FastAPI->>Redis: 상태 로드
+    FastAPI->>LangGraph: 워크플로우 실행
+    
+    alt 질문 필요
+        LangGraph->>FastAPI: 다음 질문
+        FastAPI->>Redis: 상태 저장
+        FastAPI-->>Spring: question 반환
+    else 완료
+        LangGraph->>FastAPI: 이력서 생성
+        FastAPI->>S3: 파일 업로드
+        FastAPI->>Redis: 상태 삭제
+        FastAPI-->>Spring: resumeObjectKey 반환
+    end
+```
+
+## 디렉토리 구조
+
+```
+fastapi_project/
+├── app/
+│   ├── agents/                    # LangGraph 에이전트 구현
+│   │   ├── nodes/                # 개별 노드 구현
+│   │   │   ├── check_completion.py
+│   │   │   ├── create_resume.py
+│   │   │   ├── generate_question.py
+│   │   │   └── receive_answer.py
+│   │   └── resume_agent.py       # 메인 에이전트 정의
+│   ├── routes/                   # API 엔드포인트
+│   │   ├── resume_agent_init.py  # 초기화 API
+│   │   └── resume_agent_update.py # 업데이트 API
+│   ├── schemas/                  # 데이터 모델
+│   │   ├── api_responses.py      # 응답 스키마
+│   │   └── resume_models.py      # 상태 모델
+│   ├── utils/                    # 유틸리티
+│   │   └── redis_client.py       # Redis 연결 관리
+│   └── main.py                   # FastAPI 앱 설정
+├── tests/                        # 테스트 코드
+│   ├── test_redis_connection.py  # Redis 테스트
+│   └── test_init_update_flow.py  # 통합 테스트
+└── .env                          # 환경 설정
+```
+
+## API 명세
+
+### 1. 에이전트 초기화
+
+**Endpoint:** `POST /api/v1/resume/agent/init`
+
+**Request:**
+```json
 {
-  "certification_count": 2,
-  "project_count": 3,
-  "major_type": "MAJOR",
-  "company_type": "MID_SIZED",
-  "work_period": "12",
-  "position": "백엔드",
-  "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+  "member_id": 1001,
+  "inputs": {
+    "email": "user@example.com",
+    "preferred_job": "AI 엔지니어",
+    "certification_count": 3,
+    "project_count": 5,
+    "major_type": "MAJOR",
+    "company_name": "스타트업",
+    "position": "백엔드 개발자",
+    "work_period": 24,
+    "additional_experiences": "Python, FastAPI, LangChain"
+  }
 }
 ```
 
-- 대부분 숫자형 혹은 enum 형식이기 때문에 GPT의 창의적 추론이 필요 없음
-- 조건문과 반복문만으로 .docx 문서 구조와 빈칸을 생성하기에 충분함
-
-2. 시간/비용/응답 속도 측면에서 LangChain은 오버스펙
-- LLM 사용 시 응답 지연 + API 비용 발생
-- 단순 템플릿 로직임에도 불구하고 복잡한 체인 구조 도입은 개발·운영 부담 가중
-- 지금처럼 정형 입력 → 템플릿 렌더링이면 LLM은 불필요
-	
-3. Python 내장 기능과 python-docx만으로도 충분함
-- Word 문서 작성, 표 생성, 줄바꿈, 빈칸 삽입 등 모두 가능
-- 조건문과 반복문으로 입력 개수에 따라 자동 생성 가능
-- LLM 호출 없이도 실시간 반응성과 정확도 확보 가능
-
-### 실제 구현한 코드
-```python
-
-# 간단한 사용자 입력값
-user_input = {
-    "certification_count": 2,
-    "project_count": 3,
-    "major_type": "MAJOR",           # 전공 여부
-    "company_type": "MID_SIZED",     # 회사 규모
-    "work_period": "12",             # 경력 개월 수
-    "position": "백엔드",
-    "extra_info": "AWS, Docker, Kubernetes 경험이 있습니다."
+**Response:**
+```json
+{
+  "member_id": 1001,
+  "question": "AI 엔지니어로서 성장하기 위해 현재 공부하고 있는 분야가 있나요?"
 }
-
-def create_prompt_resume(data):
-    doc = Document()
-    doc.add_heading("이력서 초안 (자동 생성 템플릿)", level=0)
-
-    # 기본 정보
-    doc.add_heading("기본 정보", level=1)
-    doc.add_paragraph("이름: ____________________")
-    doc.add_paragraph("이메일: ____________________")
-    doc.add_paragraph("전화번호: ____________________")
-    doc.add_paragraph(f"지원 포지션: {data['position']}")
-    doc.add_paragraph(f"전공 여부: {'전공자' if data['major_type'] == 'MAJOR' else '비전공자'}")
-    doc.add_paragraph(f"회사 유형: {data['company_type']}")
-    doc.add_paragraph(f"총 경력 기간: {int(data['work_period']) // 12}년 {int(data['work_period']) % 12}개월")
-    doc.add_paragraph(f"기타 기술 및 경험: {data['extra_info']}")
-
-    # 경력 섹션
-    if int(data["work_period"]) > 0:
-        doc.add_heading("경력 사항", level=1)
-        year = int(data["work_period"]) // 12
-        for i in range(max(year, 1)):
-            doc.add_paragraph(f"[경력 {i+1}]")
-            doc.add_paragraph("회사명: ____________________")
-            doc.add_paragraph("직무명: ____________________")
-            doc.add_paragraph("근무기간: ________ ~ ________")
-            doc.add_paragraph("담당 업무 요약:")
-            doc.add_paragraph("• ____________________")
-            doc.add_paragraph("• ____________________")
-            doc.add_paragraph("")
-
-    # 프로젝트 섹션
-    doc.add_heading("프로젝트 경험", level=1)
-    for i in range(data["project_count"]):
-        doc.add_paragraph(f"[프로젝트 {i+1}]")
-        doc.add_paragraph("제목: ____________________")
-        doc.add_paragraph("기간: ________ ~ ________")
-        doc.add_paragraph("프로젝트 요약:")
-        doc.add_paragraph("• ____________________")
-        doc.add_paragraph("맡은 역할:")
-        doc.add_paragraph("• ____________________")
-        doc.add_paragraph("성과:")
-        doc.add_paragraph("• ____________________")
-        doc.add_paragraph("")
-
-    # 자격증 섹션
-    doc.add_heading("자격증", level=1)
-    for i in range(data["certification_count"]):
-        doc.add_paragraph(f"- 자격증 {i+1}: ____________________")
-
-    # 저장
-    filename = f"resume_prompt_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx"
-    doc.save(filename)
-    return filename
 ```
-<img width="614" alt="스크린샷 2025-04-22 오후 1 25 05" src="https://github.com/user-attachments/assets/93dd1fe2-e8a3-4535-8bc4-ee1010e8435f" />
 
-향후 확장 가능성
-- 현재는 단순 템플릿 자동 완성이지만, 추후 다음과 같은 LangChain 기반 확장 가능:
-- LLM + PromptTemplate 기반 자기소개 자동 생성 체인
-- 사용자 키워드 기반 프로젝트 성과 문장화 체인
-- Resume 전체를 조립하는 DocumentAssemblyChain 구성
+### 2. 에이전트 업데이트
 
-=> **요약**: 지금은 LLM 없이도 충분하지만, 향후 확장성을 고려해 모듈화된 구조로 개발하는 것이 유리함.
+**Endpoint:** `POST /api/v1/resume/agent/update`
+
+**Request:**
+```json
+{
+  "member_id": 1001,
+  "answer": "현재 LangChain과 LangGraph를 중점적으로 공부하고 있습니다."
+}
+```
+
+**Response (계속):**
+```json
+{
+  "member_id": 1001,
+  "isComplete": false,
+  "question": "현재 진행 중인 프로젝트에서 특별히 자신있는 부분이 있나요?"
+}
+```
+
+**Response (완료):**
+```json
+{
+  "member_id": 1001,
+  "isComplete": true,
+  "resumeObjectKey": "resume/resume_agent_20250708_102544.docx"
+}
+```
+
+### 3. 상태 조회
+
+**Endpoint:** `GET /api/v1/resume/agent/status/{member_id}`
+
+**Response:**
+```json
+{
+  "member_id": 1001,
+  "step": "questioning",
+  "asked_count": 2,
+  "max_questions": 5,
+  "pending_questions": 1,
+  "answers_count": 2,
+  "created_at": "2025-07-08T10:21:30",
+  "updated_at": "2025-07-08T10:25:44"
+}
+```
+
+## 성과 및 개선사항
+
+### 🎉 **달성한 성과**
+- SpringBoot → FastAPI 성공적 이전
+- LangGraph 기반 대화형 에이전트 구현
+- Redis 상태 관리 시스템 구축
+- 전체 플로우 테스트 통과
+- S3 연동 및 파일 업로드 완료
+
+### 🚀 **향후 개선 방향**
+1. **Spring ↔ FastAPI 통신 테스트** 완료
+2. **VLLM 연결 최적화** (네트워크 설정)
+3. **에러 복구 로직** 강화
+4. **성능 모니터링** 추가
+5. **로그 분석 시스템** 구축
+
+## 기술 스택
+
+- **Backend**: FastAPI, Python 3.11
+- **Agent Framework**: LangGraph
+- **State Management**: Redis
+- **LLM**: VLLM (로컬) / OpenAI (fallback)
+- **Storage**: AWS S3
+- **Testing**: pytest, custom integration tests
+
+## 설치 및 실행
+
+### 1. 환경 설정
+```bash
+# Python 가상환경 생성
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+
+# 의존성 설치
+pip install -r requirements.txt
+```
+
+### 2. 환경 변수 설정
+```bash
+# .env 파일 생성
+cat > .env << EOF
+# Redis 설정
+REDIS_URL=redis://localhost:6379/0
+REDIS_STATE_TTL=86400
+REDIS_LOCK_TTL=30
+
+# LLM 설정
+LLM_TYPE=openai  # 또는 vllm
+OPENAI_API_KEY=your_openai_key
+OPENAI_MODEL=gpt-3.5-turbo
+
+# VLLM 설정 (선택)
+VLLM_URL=http://localhost:8001
+MODEL_NAME=your_model_name
+
+# S3 설정
+AWS_ACCESS_KEY_ID=your_access_key
+AWS_SECRET_ACCESS_KEY=your_secret_key
+S3_BUCKET_NAME=your_bucket_name
+AWS_DEFAULT_REGION=ap-northeast-2
+EOF
+```
+
+### 3. 서비스 실행
+```bash
+# Redis 서버 실행
+redis-server
+
+# FastAPI 서버 실행
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 4. 테스트 실행
+```bash
+# Redis 연결 테스트
+python tests/test_redis_connection.py
+
+# 전체 플로우 테스트
+python tests/test_init_update_flow.py
+```
+
+이 구현을 통해 확장 가능하고 안정적인 AI 기반 이력서 생성 시스템을 구축했으며, 향후 추가 기능 확장의 견고한 기반을 마련했습니다.
+-----------
+
 
 ## **LangChain 기반 최신 이슈 정리 파이프라인 설계 및 활용 정리**
 
