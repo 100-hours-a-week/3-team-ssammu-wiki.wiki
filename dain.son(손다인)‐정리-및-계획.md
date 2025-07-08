@@ -172,11 +172,77 @@ curl -X POST http://localhost:8000/api/v1/feedback/create \\
 # LangGraph 기반 이력서 에이전트 구현
 
 ## 🎯 핵심 개요
-SpringBoot → FastAPI 이전 과정에서 **LangGraph + Redis**를 활용한 대화형 이력서 생성 에이전트를 구현. 다단계 질문-답변을 통해 개인화된 이력서를 자동 생성하는 시스템.
+**LangGraph + Redis**를 활용한 대화형 이력서 생성 에이전트를 구현. 다단계 질문-답변을 통해 개인화된 이력서를 자동 생성하는 시스템.
 
 ## 🏗️ 시스템 아키텍처
+- 고급 이력서 생성 첫번째 흐름
+```Mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Spring
+    participant FastAPI
+    participant Redis
+    participant Kafka
+    participant SSE
+
+    User->>Frontend: 고급 이력서 생성 요청
+    Frontend->>Spring: POST /api/v1/advanced-resume/init
+    Spring->>Spring: member_id 확인 및 인증
+    Spring->>FastAPI: POST /resume/agent/init (member_id 포함)
+
+    FastAPI->>FastAPI: 초기 ResumeAgentState 구성
+    FastAPI->>FastAPI: LLM 호출 → 질문 생성
+    FastAPI->>Redis: SET resume:{member_id} = 상태
+    FastAPI-->>Spring: 생성된 question + member_id 반환
+
+    Spring->>Kafka: ResumeQuestionGenerated 이벤트 발행 (member_id + question)
+
+    Kafka-->>SSE: 메시지 소비
+    SSE-->>Frontend: SSE 푸시 (member_id 기반)
+
+    Note over Frontend: 사용자에게 질문 표시
 ```
-Spring → FastAPI → LangGraph → Redis/LLM → S3
+
+- 고급 이력서 생성 두번째 흐름
+```Mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Spring
+    participant FastAPI
+    participant Redis
+    participant S3
+    participant Kafka
+    participant SSE
+
+    User->>Frontend: 질문에 대한 답변 입력
+    Frontend->>Spring: POST /api/v1/advanced-resume/update\n+ member_id + 답변
+
+    Spring->>FastAPI: POST /resume/agent/update\n+ member_id + 답변
+    FastAPI->>Redis: GET resume:{member_id}
+    Redis-->>FastAPI: 기존 상태 반환
+    FastAPI->>FastAPI: 상태 업데이트 (답변 누적)
+
+    alt 조건 미충족 (질문 필요)
+        FastAPI->>FastAPI: 다음 질문 생성 (LLM 호출)
+        FastAPI->>Redis: SET resume:{member_id} = 상태
+        FastAPI-->>Spring: { memberId: 3, isComplete: false, question }
+
+        Spring->>Kafka: Produce ResumeQuestionGenerated(member_id, question)
+
+    else 조건 충족 (이력서 작성 완료)
+        FastAPI->>FastAPI: 이력서 생성 (Markdown + .docx)
+        FastAPI->>S3: PUT 이력서 파일
+        S3-->>FastAPI: object_key 반환
+        FastAPI->>Redis: DEL resume:{member_id}
+        FastAPI-->>Spring: { memberId: 3, isComplete: true, resumeObjectKey }
+
+        Spring->>Kafka: Produce ResumeCompleted(member_id, resume_url)
+    end
+
+    Kafka-->>SSE: 메시지 소비
+    SSE-->>Frontend: SSE 푸시 (질문 또는 이력서 URL)
 ```
 
 **핵심 구성요소:**
