@@ -1,4 +1,3 @@
-
 ## 기업별 최신 이슈 업데이트 기능
 
 ### 1. 기능 개요
@@ -131,9 +130,7 @@ flowchart TD
 - vLLM + Aya Expanse 8B (FlashAttention)
 - ChromaDB + KR-SBERT 임베딩
 - Selenium 크롤러
-
 ---
-
 ## 이력서 정보 추출 기능
 
 ### 1. 기능 개요
@@ -298,9 +295,7 @@ flowchart TD
 - PDF Parsing: PyMuPDF, Tesseract OCR
 - Async 처리: httpx.AsyncClient
 - Infra: Docker, GCP L4 GPU
-
 ---
-
 ## 기업 추천 기능
 
 ### 1. 기능 개요
