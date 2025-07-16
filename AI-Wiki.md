@@ -36,4 +36,4 @@
 ## 하위 문서
 - [[AI v2(~6/13) 업데이트 계획]]
 - [dain.son(손다인)‐정리 및 계획](dain.son(%EC%86%90%EB%8B%A4%EC%9D%B8)‒AI-면접-피드백-기능)
-- [ellina.kim(김예린) - 문서화]
+- [ellina.kim(김예린)-문서화](https://github.com/100-hours-a-week/3-team-ssammu-wiki/wiki/ellina.kim(%EA%B9%80%EC%98%88%EB%A6%B0)%E2%80%90%EB%AC%B8%EC%84%9C%ED%99%94)
