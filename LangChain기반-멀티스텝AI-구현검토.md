@@ -1,5 +1,4 @@
 ## 이력서 정보 추출
-
 ### 왜 LangChain이 필요한가?
 
 - 기능 요약
@@ -77,7 +76,79 @@ print(result)
   "총 경력 기간": 27
 }
 ```
+---
+## 기업 추천 기능 - LangChain
 
+### 1. LangChain 기반 추천 흐름도
+
+| **단계** | **설명** |
+| --- | --- |
+| 1 | 사용자가 입력한 자연어 추천 요청(예: “강남역 근처 MZ가 선호하는 회사 추천해줘”)을 수신 |
+| 2 | LLM(Gemini API 등)을 이용해 추천 조건(위치, 연봉, 근무형태 등)을 structured parsing |
+| 3 | 조건 기반으로 벡터 DB(ChromaDB)에서 유사 기업 검색 수행 |
+| 4 | 검색 결과를 기업명 리스트 형태로 반환 |
+| 5 | 선택 시 프론트에서 상세 기업 정보 페이지로 이동 |
+
+### 2. 사용한 LangChain 구성 요소
+
+| **포넌트** | **역할** |
+| --- | --- |
+| **PromptTemplate + ChatOpenAI(Gemini API)** | 사용자의 자연어 요구를 정제하여 structured JSON 형태로 파싱 |
+| **ChromaDB + similarity_search_with_filter** | SBERT 임베딩 기반으로 기업 벡터 검색, 필터링 지원 |
+| **Retriever + LLMChain** | 자연어 요청 → 필터 조건 추출 → 필터링 검색 → 결과 반환 체인 구성 |
+
+### 3. 추천 흐름 주요 코드 예시
+
+**(1) 사용자 요청 → 조건 추출**
+
+```python
+from langchain.prompts import ChatPromptTemplate
+from langchain.chat_models import ChatOpenAI
+
+llm = ChatOpenAI(model="gemini-pro")
+
+prompt = ChatPromptTemplate.from_template("""
+너는 취준생 관점에서 기업 추천을 도와주는 역할이야.
+사용자 요청에서 다음 조건을 추출해 JSON으로 정리해줘:
+
+- location (위치 조건)
+- salary (희망 연봉 조건, 없으면 null)
+- company_size (희망 회사 규모, 없으면 null)
+
+사용자 요청: {query}
+""")
+
+chain = LLMChain(llm=llm, prompt=prompt)
+result = chain.run({"query": user_query})
+```
+
+**(2) 조건 기반 벡터 검색**
+
+```python
+from langchain.vectorstores import Chroma
+
+retriever = chroma.as_retriever(
+    search_kwargs={
+        "k": 5,
+        "filter": {
+            "location": parsed_conditions["location"],
+            "salary": parsed_conditions["salary"],
+            "company_size": parsed_conditions["company_size"]
+        }
+    }
+)
+docs = retriever.get_relevant_documents("유사 기업 추천")
+```
+
+### 4. **LangChain 체인을 도입한 이유 및 장점**
+
+| **항목** | **설명** |
+| --- | --- |
+| **정확한 기업 추천** | LLM이 의미 기반으로 조건 필터링, Vector Search는 유사 기업 추천 |
+| **자연어 입력 지원** | 사용자가 키워드가 아닌 자유로운 자연어로 입력 가능 |
+| **확장성** | 직무/위치/급여 외 추가 필터링도 쉽게 확장 가능 |
+| **멀티스텝 체인 적용 가능** | Conversational Retrieval 가능 (예: 사용자 보완 질문 응답 후 재추천) |
+---
 # LangGraph 기반 에이전트 구현
 
 ## 개요
