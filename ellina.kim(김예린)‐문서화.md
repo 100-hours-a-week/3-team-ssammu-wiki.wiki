@@ -222,7 +222,7 @@ flowchart TD
       "certification_count": 3,
       "project_count": 2,
       "major_type": "MAJOR",
-      "company_name": "카카오",
+      "company_name": "네이버",
       "work_period": 26,
       "position": "데이터 분석 인턴",
       "additional_experiences": "대학교 소프트웨어 학술 동아리 활동, 경진대회 수상"
